@@ -536,8 +536,46 @@ a.canon{display:block}
 }
 
 /* ── 报名与签到（官网 C 端卡片）────────────────────────────── */
-.signup-section{margin-top:34px}
-.signup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+/* 法讯通启第三栏：与 dharma-band 同构的红色竖排题签 + 右侧分组内容 */
+.signup-band{
+  margin-top:30px;background:var(--white);
+  border:1px solid var(--gold);border-radius:3px;overflow:hidden;
+  display:grid;grid-template-columns:148px 1fr;
+}
+.signup-band-head{
+  background:linear-gradient(160deg,var(--red),var(--red-dark));
+  color:#fff;padding:18px 16px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:11px;
+}
+.signup-band-head h3{
+  margin:0;font-family:var(--serif);font-size:21px;letter-spacing:2px;
+  line-height:1.22;writing-mode:vertical-rl;text-orientation:upright;
+}
+.signup-band-head em{
+  font-style:normal;font-size:10px;letter-spacing:1.5px;
+  color:rgba(255,255,255,.6);writing-mode:horizontal-tb;
+}
+.signup-band-body{padding:18px 22px 22px;min-width:0}
+.signup-band-body .sec-note{margin:0 0 18px}
+.sg-group + .sg-group{
+  margin-top:26px;padding-top:20px;border-top:1px dashed var(--line);
+}
+.sg-group-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sg-group-head h4{
+  margin:0;font-family:var(--serif);font-size:17px;letter-spacing:2px;color:var(--ink);
+  padding-left:11px;border-left:3px solid var(--red);
+}
+.sg-group-head em{font-style:normal;font-size:10px;letter-spacing:1.5px;color:var(--muted)}
+.sg-group-count{
+  margin-left:auto;font-size:12px;color:var(--muted);
+  background:var(--paper-2);border:1px solid var(--line);border-radius:2px;padding:2px 9px;
+}
+.signup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+@media(max-width:1000px){
+  .signup-band{grid-template-columns:1fr}
+  .signup-band-head{writing-mode:horizontal-tb;padding:14px 20px;flex-direction:row;align-items:baseline;gap:12px}
+  .signup-band-head h3,.signup-band-head em{writing-mode:horizontal-tb;letter-spacing:2px}
+}
 .sg-card{
   border:1px solid var(--line);border-radius:3px;background:var(--white);
   padding:20px 22px;box-shadow:var(--shadow);

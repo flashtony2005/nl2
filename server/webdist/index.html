@@ -6,7 +6,7 @@
 <title>南岭禅寺 · 教宗天台 行归净土</title>
 <meta name="description" content="南岭禅寺位于湖南耒阳鹿岐峰，东晋肇始，名禅寺而实承天台宗。今以天台教观立宗、净土持名导行，提供法会通启、朝山礼佛与客堂咨询。" />
 <link rel="icon" href="data:," />
-<link rel="stylesheet" href="assets/css/site.css?v=20261208t" />
+<link rel="stylesheet" href="assets/css/site.css?v=20261209b" />
 <!-- 版式 B/C：与 classic 共用同一 HTML 骨架，规则全部以 body[data-layout="zen|palace"]
      作用域限定，未打标记时完全不生效，因此三套可一次性引入、切换零闪屏。
      site.js 读完 site_template.layout 后给 body 打标记。 -->
@@ -109,6 +109,19 @@
     <!-- 法会与共修：独立通栏。法讯三栏里的「法会 EVENTS」与它同源同数据，
          已合并到这里 —— 法会只在这一处出现，避免同一批内容上下重复两遍。 -->
     <div class="dharma-band" id="upcoming"></div>
+    <!-- 在线报名：法讯通启第三栏，按类别（法会 / 共修 / 讲经 / 义工…）分组展示，
+         与后台「报名与签到」打通，访客可在线报名并凭核销码现场签到。 -->
+    <div class="signup-band" id="signup">
+      <div class="signup-band-head">
+        <h3>在线报名</h3>
+        <em>REGISTRATION</em>
+      </div>
+      <div class="signup-band-body">
+        <p class="sec-note">以下事项可在线登记；名额有限，额满后可按提示加入候补。报名后请保存核销码，凭码到现场签到。</p>
+        <div id="signupGrid"></div>
+        <p class="sg-empty" id="signupEmpty" hidden>当前暂无开放报名的事项，法会与义工招募请致电客堂 18890285548 咨询。</p>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -123,20 +136,6 @@
     <p class="sec-note">封面图含重建规划设计效果图与走访实景，难以逐张标注，具体以寺院现场为准。</p>
     <div class="grid-6" id="halls"></div>
     <div class="route-row" id="routeRow" hidden></div>
-  </div>
-</section>
-
-<!-- 法会与共修报名入口：与后台「报名与签到」打通，访客可在线报名 -->
-<section class="section" id="signup">
-  <div class="wrap">
-    <div class="sec-head">
-      <span class="cn">在线报名</span>
-      <span class="en">Registration</span>
-      <a class="more" href="list.html?kind=nl_event">更多法会 ›</a>
-    </div>
-    <p class="sec-note">以下事项可在线登记；名额有限，额满后可按提示加入候补。报名后请保存核销码，凭码到现场签到。</p>
-    <div class="signup-grid" id="signupGrid"></div>
-    <p class="sg-empty" id="signupEmpty" hidden>当前暂无开放报名的事项，法会与义工招募请致电客堂 18890285548 咨询。</p>
   </div>
 </section>
 
@@ -211,7 +210,7 @@
 <!-- 标签表（栏目名 / 枚举中文）统一来自 /schema，须先于 site.js 加载 -->
 <script src="assets/js/labels.js?v=20261208a"></script>
 <script src="assets/js/site.js?v=20261208u"></script>
-<script src="assets/js/signup-ui.js?v=20261209a"></script>
-<script src="assets/js/signup-home.js?v=20261209a"></script>
+<script src="assets/js/signup-ui.js?v=20261209b"></script>
+<script src="assets/js/signup-home.js?v=20261209b"></script>
 </body>
 </html>

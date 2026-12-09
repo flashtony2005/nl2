@@ -9,7 +9,7 @@
         if (empty) empty.hidden = false;
         return;
       }
-      grid.innerHTML = window.NLSignup.renderList(acts);
+      grid.innerHTML = window.NLSignup.renderGrouped(acts);
       window.NLSignup.bind(grid, acts);
       if (empty) empty.hidden = true;
     });

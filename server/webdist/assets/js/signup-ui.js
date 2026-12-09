@@ -211,9 +211,29 @@
     return html;
   }
 
+  /* 按活动类别分组渲染（法会 / 共修 / 讲经共读 / 朝山 / 义工护持 / 事项）。
+     每组一个题签 + 该组卡片网格，便于一个板块容纳多类信息。 */
+  var TYPE_ORDER = ['fahui', 'practice', 'lecture', 'pilgrimage', 'volunteer', 'other'];
+  function renderGrouped(acts) {
+    var buckets = {};
+    acts.forEach(function (a) {
+      var t = TYPE_LABEL[a.activityType] ? a.activityType : 'other';
+      (buckets[t] = buckets[t] || []).push(a);
+    });
+    return TYPE_ORDER.filter(function (t) { return buckets[t] && buckets[t].length; })
+      .map(function (t) {
+        return '<div class="sg-group">' +
+          '<div class="sg-group-head"><h4>' + esc(TYPE_LABEL[t]) + '</h4>' +
+          '<em>' + esc(t.toUpperCase()) + '</em><span class="sg-group-count">' + buckets[t].length + ' 项</span></div>' +
+          '<div class="signup-grid">' + buckets[t].map(renderCard).join('') + '</div>' +
+          '</div>';
+      }).join('');
+  }
+
   window.NLSignup = {
     renderCard: renderCard,
     renderList: function (acts) { return acts.map(renderCard).join(''); },
+    renderGrouped: renderGrouped,
     bind: bind,
     loadList: loadList,
     loadForArticle: loadForArticle,
