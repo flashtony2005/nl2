@@ -1,0 +1,598 @@
+/* 南岭禅寺 · 官网主页样式（版式参照 jcedu.org 的西园寺主页：多栏法讯 + 图文网格） */
+:root{
+  --paper:#f7f4ef;
+  --paper-2:#fbf9f5;
+  --ink:#2b2320;
+  --ink-2:#4a4038;
+  --muted:#7b6c60;
+  --red:#b31722;
+  --red-dark:#8e1119;
+  --gold:#c1995e;
+  --gold-2:#dfc08a;
+  --line:#e4dacd;
+  --white:#fff;
+  --shadow:0 2px 10px rgba(58,40,25,.06);
+  --shadow-hover:0 10px 26px rgba(58,40,25,.14);
+  --serif:"Songti SC","Noto Serif SC","Source Han Serif SC",STSong,SimSun,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Hiragino Sans GB",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:var(--sans);font-size:15px;line-height:1.85;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* ── 顶部导航 ── */
+.site-header{
+  position:sticky;top:0;z-index:50;background:rgba(251,249,245,.96);
+  border-bottom:1px solid var(--line);backdrop-filter:blur(8px);
+}
+.header-inner{display:flex;align-items:center;gap:32px;height:82px}
+.brand{display:flex;align-items:center;gap:12px;flex:0 0 auto}
+.brand-mark{
+  width:46px;height:46px;border-radius:50%;background:var(--red);color:#fff;
+  display:grid;place-items:center;font-family:var(--serif);font-size:19px;letter-spacing:1px;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.22);
+}
+.brand-text strong{display:block;font-family:var(--serif);font-size:22px;letter-spacing:3px;line-height:1.2}
+.brand-text span{display:block;font-size:11px;color:var(--muted);letter-spacing:2px}
+.nav{margin-left:auto;display:flex;gap:6px;align-items:center}
+.nav a{
+  padding:8px 13px;font-size:14.5px;color:var(--ink-2);position:relative;border-radius:3px;
+  transition:color .2s;
+}
+.nav a::after{
+  content:"";position:absolute;left:13px;right:13px;bottom:3px;height:2px;
+  background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform .25s;
+}
+.nav a:hover,.nav a.active{color:var(--red)}
+.nav a:hover::after,.nav a.active::after{transform:scaleX(1)}
+.nav-cta{
+  margin-left:10px;background:var(--red);color:#fff!important;padding:9px 18px!important;border-radius:2px;
+  font-size:14px;letter-spacing:1px;
+}
+.nav-cta::after{display:none}
+.nav-cta:hover{background:var(--red-dark)}
+.burger{display:none;margin-left:auto;width:42px;height:42px;border:1px solid var(--line);background:#fff;
+  border-radius:3px;cursor:pointer;align-items:center;justify-content:center;gap:5px;flex-direction:column}
+.burger i{display:block;width:18px;height:1.6px;background:var(--ink-2)}
+
+/* ── 主视觉 ── */
+.hero{position:relative;height:560px;overflow:hidden;background:#2a211c}
+.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.92}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,rgba(24,16,12,.82) 0%,rgba(24,16,12,.55) 42%,rgba(24,16,12,.12) 78%);
+}
+.hero-inner{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:center;color:#fff}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:2px;
+  color:var(--gold-2);border:1px solid rgba(223,192,138,.45);padding:5px 12px;border-radius:2px;
+  width:max-content;margin-bottom:22px;
+}
+.hero h1{
+  margin:0;font-family:var(--serif);font-size:54px;line-height:1.25;letter-spacing:6px;font-weight:500;
+  text-shadow:0 3px 18px rgba(0,0,0,.35);
+}
+.hero p.sub{
+  margin:18px 0 0;font-size:15.5px;line-height:2;color:rgba(255,255,255,.82);max-width:620px;
+}
+.hero-actions{display:flex;gap:14px;margin-top:34px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;padding:12px 26px;font-size:14.5px;letter-spacing:1px;
+  border-radius:2px;transition:.22s;border:1px solid transparent;
+}
+.btn-primary{background:var(--red);color:#fff}
+.btn-primary:hover{background:var(--red-dark);transform:translateY(-1px)}
+.btn-ghost{border-color:rgba(255,255,255,.42);color:#fff}
+.btn-ghost:hover{background:rgba(255,255,255,.12)}
+.hero-cap{
+  position:absolute;right:18px;bottom:16px;z-index:2;font-size:11.5px;color:rgba(255,255,255,.6);
+  letter-spacing:1px;
+}
+
+/* ── 快讯条 ── */
+.ticker{background:var(--white);border-bottom:1px solid var(--line)}
+.ticker-inner{display:flex;align-items:center;gap:16px;height:50px;font-size:13.5px;overflow:hidden}
+.ticker-label{
+  flex:0 0 auto;color:var(--red);font-family:var(--serif);letter-spacing:2px;
+  border-right:1px solid var(--line);padding-right:16px;height:22px;line-height:22px;
+}
+.ticker-track{flex:1;overflow:hidden;white-space:nowrap}
+.ticker-track span{display:inline-block;padding-right:60px;color:var(--ink-2);animation:slide 40s linear infinite}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-more{flex:0 0 auto;color:var(--muted);font-size:12.5px}
+.ticker-more:hover{color:var(--red)}
+
+/* ── 区块标题 ── */
+.section{padding:62px 0}
+.section.alt{background:var(--paper-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.sec-head{display:flex;align-items:flex-end;gap:18px;margin-bottom:30px;border-bottom:1px solid var(--line);padding-bottom:14px}
+.sec-head .cn{font-family:var(--serif);font-size:27px;letter-spacing:4px;position:relative;padding-left:16px;line-height:1.2}
+.sec-head .cn::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--red)}
+.sec-head .en{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;padding-bottom:6px}
+.sec-head .more{margin-left:auto;font-size:13px;color:var(--muted);padding-bottom:6px}
+.sec-head .more:hover{color:var(--red)}
+.sec-note{font-size:13px;color:var(--muted);margin:-16px 0 26px;line-height:1.9}
+
+/* ── 法讯：三栏 tab 列表（jcedu 首页主体形式） ── */
+/* 法讯两栏：法会与共修已独立成通栏并接管全部法会内容，这里只剩最新/寺务两等分 */
+.news-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:26px;align-items:stretch}
+.news-col{background:var(--white);border:1px solid var(--line);border-radius:2px;padding:0;display:flex;flex-direction:column}
+.news-col .col-head{
+  display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line);
+}
+.news-col .col-head h3{margin:0;font-family:var(--serif);font-size:16.5px;letter-spacing:2px}
+.news-col .col-head em{font-style:normal;font-size:11px;color:var(--muted);letter-spacing:1px;margin-left:auto}
+.tabs{display:flex;gap:2px;padding:10px 12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tab{
+  border:0;background:transparent;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;
+  padding:6px 10px;border-bottom:2px solid transparent;transition:.2s;
+}
+.tab:hover{color:var(--red)}
+.tab.is-on{color:var(--red);border-bottom-color:var(--red);font-weight:600}
+.list{margin:0;padding:8px 18px 4px;list-style:none;flex:1}
+.list li{display:flex;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px dashed var(--line)}
+.list li:last-child{border-bottom:0}
+.list a{flex:1;font-size:14px;line-height:1.6;color:var(--ink-2);transition:.18s;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list a:hover{color:var(--red)}
+.list .date{flex:0 0 auto;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.panel{display:none}
+/* 每栏底部的「更多」：整栏宽度、右对齐、悬停变红 */
+.col-more{
+  display:block;text-align:right;padding:8px 18px 12px;margin-top:auto;
+  font-size:12.5px;color:var(--muted);letter-spacing:1px;border-top:1px solid var(--line);
+  transition:color .18s;
+}
+.col-more:hover{color:var(--red)}
+.panel.is-on{display:block}
+
+/* ── 法会与共修：整幅通栏 ──
+   原来它是四栏网格最右边的窄卡（约 230px），纯文字、挤在角落，既看不出来是什么
+   也没法一眼认出是哪场法会。改为通栏：左侧竖排题签 + 右侧带缩略图的卡片横排。 */
+.dharma-band{
+  margin-top:30px;background:var(--white);
+  border:1px solid var(--gold);border-radius:3px;overflow:hidden;
+  display:grid;grid-template-columns:148px 1fr;
+}
+.dharma-head{
+  background:linear-gradient(160deg,var(--red),var(--red-dark));
+  color:#fff;padding:18px 16px;display:flex;flex-direction:column;
+  justify-content:center;align-items:center;gap:11px;
+}
+.dharma-head h3{
+  margin:0;font-family:var(--serif);font-size:21px;letter-spacing:2px;
+  line-height:1.22;writing-mode:vertical-rl;text-orientation:upright;
+}
+/* 英文副题保持横排：竖排会把题签撑到近 300px，右侧卡片被拉伸后下方留大片空白 */
+.dharma-head em{
+  font-style:normal;font-size:10px;letter-spacing:1.5px;
+  color:rgba(255,255,255,.6);writing-mode:horizontal-tb;
+}
+.dharma-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.dharma-card{
+  display:flex;gap:16px;padding:20px 22px;border-right:1px solid var(--line);
+  transition:background .22s;align-items:flex-start;
+}
+.dharma-card:last-child{border-right:0}
+.dharma-card:hover{background:var(--paper-2)}
+.dharma-thumb{flex:0 0 116px;overflow:hidden;border-radius:2px;background:var(--paper)}
+.dharma-thumb img{
+  width:116px;height:116px;object-fit:cover;display:block;
+  transition:transform .55s cubic-bezier(.2,.7,.2,1);
+}
+.dharma-card:hover .dharma-thumb img{transform:scale(1.06)}
+.dharma-text{min-width:0;flex:1}
+.dharma-tag{
+  display:inline-block;font-size:11px;color:var(--red);border:1px solid rgba(179,23,34,.35);
+  padding:1px 7px;border-radius:2px;margin-bottom:8px;letter-spacing:1px;
+}
+.dharma-text h4{
+  margin:0 0 8px;font-family:var(--serif);font-size:16.5px;line-height:1.5;letter-spacing:.5px;
+}
+.dharma-card:hover .dharma-text h4{color:var(--red)}
+.dharma-text p{
+  margin:0;font-size:13px;color:var(--muted);line-height:1.8;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.dharma-foot{
+  grid-column:1 / -1;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:12px 22px;border-top:1px solid var(--line);background:var(--paper-2);
+  font-size:12.5px;color:var(--muted);
+}
+.dharma-tel strong{color:var(--red);font-variant-numeric:tabular-nums}
+.dharma-foot-right{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.dharma-more{color:var(--red);letter-spacing:1px;border-bottom:1px solid rgba(179,23,34,.3);padding-bottom:1px}
+.dharma-more:hover{border-bottom-color:var(--red)}
+@media(max-width:1000px){
+  .dharma-band{grid-template-columns:1fr}
+  .dharma-head{writing-mode:horizontal-tb;padding:16px 20px}
+  .dharma-head h3,.dharma-head em{writing-mode:horizontal-tb;letter-spacing:2px}
+  .dharma-head{flex-direction:row;align-items:baseline;gap:12px}
+  .dharma-cards{grid-template-columns:1fr}
+  .dharma-card{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media(max-width:620px){
+  .dharma-thumb,.dharma-thumb img{flex-basis:88px;width:88px;height:88px}
+}
+
+/* ── 六宫格：殿堂与胜迹 ── */
+.grid-6{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tile{position:relative;overflow:hidden;border-radius:2px;background:#000;display:block}
+.tile img{width:100%;height:236px;object-fit:cover;transition:transform .6s ease,opacity .3s}
+.tile::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(20,14,10,0) 38%,rgba(20,14,10,.78) 100%)}
+.tile:hover img{transform:scale(1.05)}
+.tile-txt{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;color:#fff;z-index:2}
+.tile-txt h3{margin:0 0 4px;font-family:var(--serif);font-size:19px;letter-spacing:2px}
+.tile-txt p{margin:0;font-size:12.5px;color:rgba(255,255,255,.75);line-height:1.6}
+.tile .badge{
+  position:absolute;top:12px;left:12px;z-index:2;font-size:11px;letter-spacing:1px;
+  background:rgba(24,18,14,.55);color:#F0DFB8;border:1px solid rgba(226,198,146,.55);
+  padding:2px 8px;border-radius:2px;backdrop-filter:blur(2px);
+}
+
+/* ── 三栏：教观 / 行门 / 法脉 ── */
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.entry{background:var(--white);border:1px solid var(--line);transition:.25s;display:flex;flex-direction:column}
+.entry:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px);border-color:var(--gold)}
+.entry-img{height:170px;overflow:hidden;position:relative}
+.entry-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.entry .badge{
+  position:absolute;top:10px;left:10px;z-index:2;font-size:11px;letter-spacing:1px;
+  background:rgba(179,23,34,.9);color:#fff;padding:2px 8px;border-radius:2px;
+}
+.entry:hover .entry-img img{transform:scale(1.06)}
+.entry-body{padding:18px 20px 20px;flex:1;display:flex;flex-direction:column}
+.entry-body h3{margin:0 0 8px;font-family:var(--serif);font-size:18px;letter-spacing:2px}
+.entry-body p{margin:0;font-size:13.5px;color:var(--muted);line-height:1.8;flex:1}
+.entry-body .go{margin-top:14px;font-size:12.5px;color:var(--red);letter-spacing:1px}
+.entry-body .go::after{content:" →"}
+
+/* ── 经论荐读（横向条目，带编号） ── */
+.canon-list{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.canon{background:var(--white);border:1px solid var(--line);padding:22px 22px 24px;position:relative;transition:.25s}
+.canon:hover{border-color:var(--gold);box-shadow:var(--shadow-hover)}
+.canon .no{font-family:Georgia,serif;font-size:34px;color:rgba(193,153,94,.5);line-height:1}
+.canon h3{margin:6px 0 6px;font-family:var(--serif);font-size:18px;letter-spacing:1.5px}
+.canon .say{margin:0 0 10px;font-family:var(--serif);font-size:14.5px;color:var(--red);line-height:1.9}
+.canon p{margin:0;font-size:13px;color:var(--muted);line-height:1.8}
+
+/* ── 客堂 / 交通 ── */
+.visit{display:grid;grid-template-columns:1.3fr 1fr;gap:36px;align-items:start}
+.visit-table{width:100%;border-collapse:collapse;font-size:14px}
+.visit-table th,.visit-table td{padding:11px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.visit-table th{width:96px;font-weight:500;color:var(--muted);font-size:13px}
+.map-card{background:linear-gradient(160deg,#f3ece0,#fffdf9);border:1px solid var(--line);padding:26px}
+.map-card h3{margin:0 0 10px;font-family:var(--serif);font-size:18px;letter-spacing:2px}
+.map-card p{margin:0 0 16px;font-size:13.5px;color:var(--muted);line-height:1.9}
+.map-phone{font-family:Georgia,serif;font-size:26px;color:var(--red);letter-spacing:1px}
+.map-phone small{display:block;font-family:var(--sans);font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:4px}
+
+
+/* ── 山门：寺院概况 ── */
+.about{display:grid;grid-template-columns:1.35fr 1fr;gap:36px;align-items:start}
+.about-lead{margin:0 0 22px;font-size:16px;line-height:2.05;color:var(--ink-2)}
+.about-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.fact{background:var(--white);padding:14px 16px}
+.fact span{display:block;font-size:12px;color:var(--muted);letter-spacing:1px}
+.fact strong{display:block;margin-top:4px;font-family:var(--serif);font-size:15.5px;letter-spacing:1px}
+.about-side{background:var(--white);border:1px solid var(--line);padding:22px 22px 18px}
+.about-side h3{margin:0 0 12px;font-family:var(--serif);font-size:16px;letter-spacing:2px;color:var(--red)}
+.founding{list-style:none;margin:0;padding:0}
+.founding li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.founding li:last-child{border-bottom:0}
+.founding em{flex:0 0 62px;font-style:normal;font-family:var(--serif);color:var(--gold);font-size:14px}
+.founding span{color:var(--ink-2)}
+.about-note{margin:14px 0 0;font-size:12px;color:var(--muted);line-height:1.8;padding-top:12px;border-top:1px solid var(--line)}
+
+/* ── 福田 ── */
+.merit-list{display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.merit{background:linear-gradient(180deg,#fffdf9,#fbf6ec);border:1px solid var(--gold);padding:20px 18px;transition:.25s}
+.merit:hover{box-shadow:var(--shadow-hover);transform:translateY(-2px)}
+.merit h3{margin:0 0 8px;font-family:var(--serif);font-size:17px;letter-spacing:2px;color:var(--red)}
+.merit p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.85}
+.merit-note{margin:20px 0 0;padding:12px 16px;background:#fdf6ea;border-left:3px solid var(--gold);
+  font-size:12.5px;color:#6b5741;line-height:1.9}
+
+
+/* ── 客堂问答 ── */
+.qa-block{margin-top:36px;border-top:1px solid var(--line);padding-top:24px}
+.qa-title{font-family:var(--serif);font-size:19px;letter-spacing:2px;margin:0 0 14px;padding-left:12px;border-left:3px solid var(--red);line-height:1.3}
+.qa-list{background:var(--white);border:1px solid var(--line);padding:6px 20px}
+.qa{border-bottom:1px dashed var(--line);padding:13px 0}
+.qa:last-child{border-bottom:0}
+.qa summary{cursor:pointer;font-size:14.5px;color:var(--ink-2);list-style:none;display:flex;gap:10px;align-items:baseline}
+.qa summary::-webkit-details-marker{display:none}
+.qa summary::before{content:"问";flex:0 0 auto;font-family:var(--serif);font-size:12px;color:#fff;background:var(--red);padding:1px 6px;border-radius:2px;line-height:1.6}
+.qa summary::after{content:"＋";margin-left:auto;color:var(--gold);font-size:14px}
+.qa[open] summary::after{content:"－"}
+.qa p{margin:10px 0 0 34px;font-size:13.5px;color:var(--muted);line-height:1.95}
+.qa-more{display:inline-block;margin:6px 0 2px 34px;font-size:12.5px;color:var(--red)}
+
+/* ── 朝山路线 ── */
+.route-row{margin-top:26px;display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.route-item{background:var(--white);border:1px solid var(--line);padding:18px 20px;transition:.25s}
+.route-item:hover{border-color:var(--gold);box-shadow:var(--shadow-hover)}
+.route-item h4{margin:0 0 8px;font-family:var(--serif);font-size:17px;letter-spacing:1.5px;color:var(--red)}
+.route-item p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.85}
+.route-meta{font-size:12px;color:var(--gold);letter-spacing:1px}
+
+
+/* ── 内容详情页 ── */
+.article-wrap{padding:26px 0 70px}
+
+/* ── 栏目列表页（list.html）——首页「更多」的落地页 ── */
+/* hidden 属性必须压过组件自身的 display —— 否则 display:flex 会让
+   「加载更多」「空态」在不该出现时也照样显示（实测只有 6 条却出加载更多按钮）。 */
+[hidden]{display:none !important}
+
+.list-wrap{padding:26px 0 70px}
+.list-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;
+  padding:0 0 16px;border-bottom:2px solid var(--red);margin-bottom:6px}
+.list-head h1{margin:0;font-family:var(--serif);font-size:26px;letter-spacing:3px;font-weight:500}
+.list-count{font-size:12.5px;color:var(--muted);margin:0}
+.list-filters{display:flex;flex-wrap:wrap;gap:6px;padding:14px 0 4px}
+.list-filter{font-size:13px;color:var(--muted);padding:4px 12px;border:1px solid var(--line);
+  border-radius:2px;background:var(--white);transition:.18s}
+.list-filter:hover{color:var(--red);border-color:rgba(179,23,34,.4)}
+.list-filter.is-on{color:#fff;background:var(--red);border-color:var(--red)}
+.list-rows{list-style:none;margin:0;padding:0;background:var(--white);border:1px solid var(--line);border-top:0}
+.list-row{display:flex;gap:18px;align-items:flex-start;padding:20px 24px;
+  border-bottom:1px solid var(--line);transition:background .2s}
+.list-row:last-child{border-bottom:0}
+.list-row:hover{background:var(--paper-2)}
+.list-row-thumb{flex:0 0 132px;overflow:hidden;border-radius:2px;background:var(--paper);display:block}
+.list-row-thumb img{width:132px;height:88px;object-fit:cover;display:block;
+  transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.list-row:hover .list-row-thumb img{transform:scale(1.06)}
+.list-row-main{flex:1;min-width:0}
+.list-row-main h3{margin:0 0 8px;font-family:var(--serif);font-size:17px;line-height:1.55;
+  letter-spacing:.5px;font-weight:500}
+.list-row-main h3 a{color:var(--ink)}
+.list-row:hover .list-row-main h3 a{color:var(--red)}
+.list-row-main p{margin:0 0 10px;font-size:13.5px;color:var(--muted);line-height:1.8;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list-row-meta{display:flex;flex-wrap:wrap;gap:6px}
+.list-row-date{flex:0 0 auto;font-size:12.5px;color:var(--muted);
+  font-variant-numeric:tabular-nums;padding-top:3px;white-space:nowrap}
+.list-empty{padding:56px 24px;text-align:center;color:var(--muted);font-size:14px}
+.list-empty p{margin:0 0 18px}
+.list-more-wrap{display:flex;justify-content:center;padding:22px 0 0}
+.list-more-wrap .btn{cursor:pointer;font:inherit}
+.list-foot{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+@media(max-width:760px){
+  .list-row{flex-wrap:wrap;padding:16px}
+  .list-row-thumb,.list-row-thumb img{flex-basis:100%;width:100%;height:168px}
+  .list-row-date{order:-1;padding:0}
+}
+.crumb{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);margin:4px 0 20px}
+.crumb a{color:var(--muted)}
+.crumb a:hover{color:var(--red)}
+.article{max-width:840px;margin:0 auto;background:var(--white);border:1px solid var(--line);padding-bottom:26px}
+/* 封面：公众号头图常是「照片 + 底部资质/标题条」的合成图，硬裁会切断文字。
+   故按原比例完整显示，只对超高图（竖版海报）设一个上限，且从顶部对齐裁。 */
+.article-cover img{width:100%;height:auto;max-height:640px;object-fit:cover;object-position:center top;display:block}
+.article-head{padding:26px 36px 0}
+.article-head h1{margin:0 0 14px;font-family:var(--serif);font-size:30px;line-height:1.45;letter-spacing:2px;font-weight:500}
+.article-meta{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.chip{font-size:12px;color:var(--muted);background:#f7f1e8;border:1px solid var(--line);padding:2px 9px;border-radius:2px}
+.prose{padding:22px 36px 0;font-size:15.5px;line-height:2.05;color:var(--ink-2)}
+.prose p{margin:0 0 16px}
+/* 诗行块：公众号「一句一行」的排版。段内用 <br> 保留断行，
+   行距略紧于正文正文行高、段间仍留白，读起来是连贯的一段而不是散开的十几行。 */
+.prose p.verse{line-height:1.95;letter-spacing:.02em;margin-bottom:20px}
+.prose h2,.prose h3{margin:24px 0 10px;font-family:var(--serif);letter-spacing:1px;color:var(--ink);font-size:19px}
+.prose img{max-width:100%;height:auto;margin:12px 0;border:1px solid var(--line)}
+.prose a{color:var(--red);border-bottom:1px solid rgba(179,23,34,.3)}
+.prose blockquote{margin:16px 0;padding:10px 18px;background:#fbf6ec;border-left:3px solid var(--gold);color:#6b5741}
+.prose ul,.prose ol{padding-left:22px}
+.prose .muted{color:var(--muted)}
+.article-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
+  margin:26px 36px 0;padding-top:20px;border-top:1px solid var(--line)}
+.article-note{font-size:12px;color:var(--muted);line-height:1.8}
+.btn-ghost-dark{border:1px solid var(--line);color:var(--ink-2);background:transparent}
+.btn-ghost-dark:hover{border-color:var(--gold);color:var(--red)}
+.article-empty{max-width:560px;margin:90px auto;text-align:center}
+.article-empty h1{font-family:var(--serif);font-size:24px;letter-spacing:2px;margin:0 0 10px}
+.article-empty p{color:var(--muted);margin:0 0 22px}
+
+/* 卡片整块可点 */
+.canon h3 a,.merit h3 a,.route-item h4 a{color:inherit}
+.canon h3 a:hover,.merit h3 a:hover,.route-item h4 a:hover{color:var(--red)}
+
+@media(max-width:760px){
+  .article-head{padding:20px 20px 0}
+  .prose{padding:18px 20px 0}
+  .article-foot{margin:22px 20px 0}
+  .article-head h1{font-size:23px;letter-spacing:1px}
+}
+
+
+/* 整卡链接：保持原卡片外观，不做下划线/变色 */
+a.entry,a.canon,a.merit,a.route-item{text-decoration:none;color:inherit}
+a.entry .go{color:var(--red) !important}
+a.entry:hover .go{color:var(--red-dark) !important}
+a.entry:hover,a.canon:hover,a.merit:hover,a.route-item:hover{text-decoration:none;color:inherit}
+.entry-body .go{cursor:pointer}
+a.merit{display:block}
+a.route-item{display:block}
+a.canon{display:block}
+
+
+/* 分类标签（与后台栏目分类同源） */
+.cat-tag{display:inline-block;font-size:11px;line-height:1.6;color:var(--red);
+  border:1px solid rgba(179,23,34,.32);background:rgba(179,23,34,.04);
+  padding:0 6px;border-radius:2px;margin-right:8px;vertical-align:1px;letter-spacing:.5px}
+.list a .cat-tag{font-weight:400}
+.entry-body .cat-tag,.merit .cat-tag,.canon .cat-tag{display:block;width:max-content;margin:0 0 8px}
+.canon .cat-tag{position:relative;z-index:1}
+
+/* ── 页脚 ── */
+.site-footer{background:#241b17;color:rgba(255,255,255,.72);padding:46px 0 26px;font-size:13px}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+.site-footer h4{margin:0 0 12px;font-family:var(--serif);font-size:15px;color:#fff;letter-spacing:2px}
+.site-footer ul{list-style:none;margin:0;padding:0}
+.site-footer li{margin:7px 0}
+.site-footer a:hover{color:var(--gold-2)}
+.footer-brand strong{font-family:var(--serif);font-size:20px;color:#fff;letter-spacing:3px;display:block;margin-bottom:10px}
+.footer-brand p{margin:0;line-height:1.9;color:rgba(255,255,255,.55);font-size:12.5px}
+.copyright{margin-top:30px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);
+  display:flex;justify-content:space-between;gap:16px;font-size:12px;color:rgba(255,255,255,.45);flex-wrap:wrap}
+.legal-row{margin-top:22px;padding-top:14px;border-top:1px solid rgba(255,255,255,.10);
+  display:flex;flex-direction:column;gap:6px;font-size:11.5px;line-height:1.8;color:rgba(255,255,255,.42)}
+
+/* ── 返回顶部 ── */
+.to-top{
+  position:fixed;right:26px;bottom:26px;width:44px;height:44px;border-radius:50%;
+  background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;border:0;
+  box-shadow:0 6px 18px rgba(179,23,34,.3);opacity:0;pointer-events:none;transition:.25s;z-index:40;
+}
+.to-top.show{opacity:1;pointer-events:auto}
+.to-top:hover{background:var(--red-dark)}
+
+/* 滚动渐显 */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* ── 响应式 ── */
+@media(max-width:1080px){
+  .news-grid{grid-template-columns:1fr 1fr}
+  .grid-6{grid-template-columns:repeat(2,1fr)}
+  .merit-list{grid-template-columns:repeat(3,1fr)}
+}
+@media(max-width:760px){
+  .header-inner{height:66px}
+  .brand-text strong{font-size:19px}
+  .nav{display:none;position:absolute;top:66px;left:0;right:0;background:#fff;
+    flex-direction:column;align-items:stretch;padding:10px 18px 18px;border-bottom:1px solid var(--line);
+    box-shadow:0 12px 24px rgba(0,0,0,.08)}
+  .nav.open{display:flex}
+  .nav a{padding:12px 4px;border-bottom:1px solid var(--line)}
+  .nav a::after{display:none}
+  .nav-cta{text-align:center;margin:10px 0 0}
+  .burger{display:flex}
+  .hero{height:440px}
+  .hero-inner{padding-bottom:54px}
+  .hero h1{font-size:32px;letter-spacing:3px}
+  .hero p.sub{font-size:14px}
+  .section{padding:42px 0}
+  .news-grid,.grid-6,.grid-3,.canon-list,.visit,.footer-grid,.about,.about-facts,.merit-list,.route-row{grid-template-columns:1fr}
+  .sec-head .en{display:none}
+  .tile img{height:200px}
+}
+
+/* ── 要闻：重点文章的大卡位（首屏之下最先看到的一块） ──
+ * 默认隐藏 —— 后台没有标「重点」的文章时不留空架子；
+ * site.js renderFeature() 取到数据后给 #yaowen 加 .has-feature 才显形。 */
+.feature{display:none}
+.feature.has-feature{display:block}
+.feature .sec-head{margin-bottom:26px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.feature-card{
+  display:grid;grid-template-columns:1fr;grid-template-rows:auto 1fr;
+  background:var(--white);border:1px solid var(--line);border-radius:2px;
+  overflow:hidden;box-shadow:var(--shadow);transition:.25s;
+}
+.feature-card:hover{box-shadow:var(--shadow-hover);transform:translateY(-3px);border-color:var(--gold)}
+.feature-img{overflow:hidden;background:var(--paper)}
+.feature-img img{
+  width:100%;height:270px;object-fit:cover;object-position:center 50%;
+  transition:transform .7s cubic-bezier(.2,.7,.2,1);
+}
+.feature-card:hover .feature-img img{transform:scale(1.04)}
+.feature-body{padding:22px 26px 24px;display:flex;flex-direction:column}
+.feature-date{
+  font-size:12px;color:var(--muted);letter-spacing:1.5px;
+  font-family:Georgia,"Times New Roman",serif;
+}
+/* 标题固定占两行：兜底与接口数据的标题长短不同，不固定会让卡片高度差 20+px，
+   表现为「接口回来时整页又跳一下」。*/
+.feature-body h3{
+  margin:8px 0 10px;font-family:var(--serif);font-size:22px;line-height:1.5;
+  letter-spacing:1.5px;color:var(--ink);
+  min-height:3em;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+/* 摘要也锁三行高度：文案长短不一时卡片高度不变，避免接口覆盖时二次跳动 */
+.feature-body p{
+  margin:0;flex:1;font-size:14px;line-height:1.85;color:var(--ink-2);
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+  min-height:5.55em;
+}
+.feature-go{
+  margin-top:16px;font-size:13px;color:var(--red);letter-spacing:1.5px;
+}
+.feature-go::after{content:" →"}
+@media(max-width:900px){
+  .feature-grid{grid-template-columns:1fr}
+  .feature-img img{height:210px}
+}
+
+/* ── 报名与签到（官网 C 端卡片）────────────────────────────── */
+.signup-section{margin-top:34px}
+.signup-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.sg-card{
+  border:1px solid var(--line);border-radius:3px;background:var(--white);
+  padding:20px 22px;box-shadow:var(--shadow);
+}
+.sg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sg-kicker{font-size:11px;color:var(--red);letter-spacing:1px;margin-bottom:6px}
+.sg-title{font-family:var(--serif);font-size:18px;line-height:1.5;color:var(--ink);letter-spacing:.5px}
+.sg-badge{font-size:11px;letter-spacing:.5px;padding:3px 9px;border-radius:2px;white-space:nowrap}
+.sg-open{background:rgba(28,90,50,.1);color:#1c5a32;border:1px solid rgba(28,90,50,.3)}
+.sg-wait{background:rgba(193,153,94,.14);color:#8a6528;border:1px solid rgba(193,153,94,.45)}
+.sg-closed{background:rgba(123,108,96,.1);color:var(--muted);border:1px solid var(--line)}
+.sg-summary{margin:10px 0 0;font-size:13px;color:var(--ink-2);line-height:1.8}
+.sg-facts{display:grid;gap:6px;margin:14px 0 16px;font-size:12.5px;color:var(--ink-2)}
+.sg-facts b{display:inline-block;min-width:44px;color:var(--muted);font-weight:400;margin-right:8px}
+.sg-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 20px;font:inherit;font-size:13.5px;letter-spacing:1px;
+  border-radius:2px;border:1px solid transparent;cursor:pointer;transition:.2s;
+}
+.sg-primary{background:var(--red);color:#fff}
+.sg-primary:hover:not(:disabled){background:var(--red-dark)}
+.sg-primary:disabled{opacity:.5;cursor:not-allowed}
+.sg-ghost{background:transparent;border-color:var(--line);color:var(--ink-2)}
+.sg-ghost:hover{border-color:var(--gold);color:var(--red)}
+.sg-form{margin-top:4px}
+.sg-field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;flex:1}
+.sg-field>span{font-size:12px;color:var(--muted)}
+.sg-field input{
+  width:100%;padding:8px 11px;border:1px solid var(--line);border-radius:2px;
+  font:inherit;font-size:13px;background:var(--paper-2);color:var(--ink);
+}
+.sg-field input:focus{outline:none;border-color:var(--red);background:var(--white)}
+.sg-row{display:flex;gap:12px}
+.sg-roles{display:flex;flex-wrap:wrap;gap:6px}
+.sg-role{
+  padding:4px 11px;font:inherit;font-size:12px;border:1px solid var(--line);
+  border-radius:2px;background:var(--paper-2);color:var(--ink-2);cursor:pointer;
+}
+.sg-role.is-on{background:var(--red);border-color:var(--red);color:#fff}
+.sg-actions{display:flex;gap:8px}
+.sg-result{
+  margin:12px 0;padding:12px 14px;border-radius:2px;font-size:13px;line-height:1.7;
+}
+.sg-ok{background:rgba(28,90,50,.08);color:#1c5a32;border:1px solid rgba(28,90,50,.25)}
+.sg-wait{background:rgba(193,153,94,.12);color:#8a6528;border:1px solid rgba(193,153,94,.4)}
+.sg-err{background:rgba(179,23,34,.07);color:var(--red);border:1px solid rgba(179,23,34,.25)}
+.sg-code{
+  display:inline-block;margin:0 4px;padding:2px 10px;font-family:var(--serif);
+  font-size:17px;letter-spacing:3px;color:var(--red);border:1px dashed var(--red);border-radius:2px;
+}
+.sg-inline{margin:18px 0}
+.sg-article-more{margin-top:38px;padding-top:24px;border-top:1px solid var(--line)}
+.sg-article-more h3{font-family:var(--serif);font-size:20px;letter-spacing:2px;margin:0 0 18px;color:var(--ink)}
+.sg-empty{color:var(--muted);font-size:13px;padding:14px 0}
+@media(max-width:720px){
+  .signup-grid{grid-template-columns:1fr}
+  .sg-row{flex-direction:column;gap:0}
+}

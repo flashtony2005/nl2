@@ -1,0 +1,865 @@
+/* ============================================================
+   南岭禅寺 · 官网版式 B：圆相 · 月窗（禅意 · 宣纸浅调）
+   触发条件：body[data-layout="zen"]
+
+   ── 为什么推翻前两版 ──
+   第一版：通篇 border-radius:0 + 1px 硬边直金线 + 菱形收笔 —— 那是「冷硬极简」，不是禅。
+   第二版：改了圆角，但仍取深墨底 —— 禅宗美学（侘寂、枯山水、留白、宣纸）本是浅调，
+           深色是「夜」不是「境」，整站压抑。
+
+   ── 本版设计依据 ──
+   禅的形是圆：圆相（ensō）一笔成、有缺、不满；月洞门以圆框景；枯山水的砂纹是弧。
+   禅的色是素：宣纸暖白为底、墨为字、哑光金为线、苔青为点缀；墙面留白 40%–60%。
+   「无画处皆成妙境」—— 留白本身就是内容。
+
+   ── 四条规则（全站只有这一套图形语言） ──
+     1. 无硬边：所有分隔线都是「两端渐隐的晕染线」，像墨在宣纸上化开。
+     2. 无直角：容器一律圆角（16–28px），按钮/标签/印章一律圆或胶囊；
+        菱形收笔全部改为圆点。
+     3. 框景：图片不做矩形裁切 —— 殿堂用「月洞门券窗」（上圆下方），
+        教观用「圆窗」，经论编号落在小圆相里。取景即修行。
+     4. 留白与晕染：宣纸底叠极淡雾气与柔光；不追求对称，侧重意境平衡。
+
+   与 classic / palace 共用同一 HTML 骨架与数据，只覆盖视觉与排版。
+   ============================================================ */
+
+body[data-layout="zen"]{
+  /* 浅苔绿色阶：不用纯白（纯白刺眼、发冷），取带青意的浅绿，
+     层次靠 bg → bg-2 → bg-3 三级明度差拉开。金线保留作点缀，与苔青相得益彰。 */
+  --z-bg:#eaf0e8;          /* 浅苔底 */
+  --z-bg-2:#f5f9f3;        /* 纸面（卡片） */
+  --z-bg-3:#dde7da;        /* 沉一层的面（次要） */
+  --z-gold:#8c7a45;        /* 哑光金（主线） */
+  --z-gold-2:#6f5f2c;      /* 焦点金 */
+  --z-gold-3:#b3a67e;      /* 淡金（次要） */
+  --z-line:rgba(92,120,100,.2);
+  --z-line-2:rgba(92,120,100,.34);
+  --z-ink:#22302a;         /* 墨绿（标题） */
+  --z-ink-2:#44554b;       /* 淡墨绿（正文） */
+  --z-muted:#7b8a80;       /* 枯青（辅助） */
+  --z-moss:#5f7d68;        /* 苔青（主线点缀） */
+  --z-r:20px;              /* 容器圆角基准 */
+  --z-r-lg:28px;
+  --z-serif:"Songti SC","Noto Serif SC","Source Han Serif SC",STSong,SimSun,serif;
+  --z-sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+
+  background:
+    /* 纸的纤维颗粒：平涂纯色会显得「塑料」 */
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .4  0 0 0 0 .32  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.05'/></svg>"),
+    /* 三处柔光晕：像晨雾从左上与右下透进来，让纸面「有空气」 */
+    radial-gradient(1200px 620px at 12% -6%,rgba(255,255,255,.6),transparent 68%),
+    radial-gradient(900px 700px at 96% 24%,rgba(140,122,69,.07),transparent 72%),
+    radial-gradient(1100px 800px at 4% 88%,rgba(95,125,104,.08),transparent 70%),
+    linear-gradient(180deg,#eef3ec 0%,var(--z-bg) 46%,#e3ebe1 100%);
+  background-attachment:fixed;
+  color:var(--z-ink-2);
+  font-family:var(--z-sans);
+  font-size:14.5px;
+  line-height:1.95;
+  letter-spacing:.02em;
+}
+body[data-layout="zen"] a{color:inherit}
+body[data-layout="zen"] .wrap{max-width:1060px;padding:0 34px}
+
+/* ── 顶部导航：通透如雾，无硬边底线 ── */
+body[data-layout="zen"] .site-header{
+  background:rgba(234,240,232,.76);
+  border-bottom:0;
+  backdrop-filter:saturate(140%) blur(16px);
+}
+body[data-layout="zen"] .site-header::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--z-line) 18%,var(--z-line) 82%,transparent);
+}
+body[data-layout="zen"] .header-inner{height:78px}
+/* 品牌印：方印 → 圆相印 */
+body[data-layout="zen"] .brand-mark{
+  background:transparent;color:var(--z-gold);
+  border-radius:50%;
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+  font-family:var(--z-serif);
+  position:relative;
+}
+body[data-layout="zen"] .brand-mark::after{
+  content:"";position:absolute;inset:5px;border-radius:50%;
+  box-shadow:inset 0 0 0 1px rgba(92,120,100,.18);
+}
+body[data-layout="zen"] .brand-text strong{
+  color:var(--z-ink);letter-spacing:.42em;font-family:var(--z-serif);font-weight:400;font-size:21px;
+}
+body[data-layout="zen"] .brand-text span{color:var(--z-muted);letter-spacing:.3em;font-size:10.5px}
+body[data-layout="zen"] .nav{gap:4px}
+body[data-layout="zen"] .nav a{
+  color:var(--z-ink-2);letter-spacing:.22em;font-size:13.5px;padding:8px 13px;
+  border-radius:999px;transition:color .5s,background .5s;
+}
+/* 导航指示：下划线 → 一枚小圆点 */
+body[data-layout="zen"] .nav a::after{
+  left:50%;right:auto;bottom:1px;width:4px;height:4px;margin-left:-2px;
+  border-radius:50%;background:var(--z-gold);
+  transform-origin:center;
+}
+body[data-layout="zen"] .nav a:hover{color:var(--z-gold-2);background:rgba(140,122,69,.07)}
+body[data-layout="zen"] .nav a.active{color:var(--z-gold-2)}
+body[data-layout="zen"] .nav-cta{
+  background:transparent;color:var(--z-gold-2)!important;
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+  border-radius:999px;
+  letter-spacing:.14em;font-family:Georgia,"Times New Roman",serif;
+  transition:background .5s,box-shadow .5s;
+}
+body[data-layout="zen"] .nav-cta::after{display:none}
+body[data-layout="zen"] .nav-cta:hover{background:rgba(140,122,69,.1);box-shadow:inset 0 0 0 1px var(--z-gold)}
+body[data-layout="zen"] .burger{
+  background:transparent;border:1px solid var(--z-line);border-radius:50%;
+}
+body[data-layout="zen"] .burger i{background:var(--z-ink-2);border-radius:2px}
+
+/* ── 主视觉：背后一枚一笔圆相，底部化入宣纸 ── */
+body[data-layout="zen"] .hero{height:88vh;min-height:640px;background:#eaf0e8}
+/* 圆相（ensō）：一笔、不闭合、缺口朝右下 —— 禅门最简的形，贯穿全站 */
+body[data-layout="zen"] .hero::before{
+  content:"";position:absolute;z-index:2;
+  left:50%;top:50%;width:min(60vh,540px);height:min(60vh,540px);
+  margin:calc(min(60vh,540px) / -2) 0 0 calc(min(60vh,540px) / -2);
+  border-radius:50%;
+  border:1px solid rgba(92,120,100,.36);
+  box-shadow:0 0 60px rgba(140,122,69,.1);   /* 墨晕：让圆不是「一个线框」 */
+  -webkit-mask:conic-gradient(from 28deg,transparent 0 26deg,#000 26deg 360deg);
+          mask:conic-gradient(from 28deg,transparent 0 26deg,#000 26deg 360deg);
+  pointer-events:none;
+}
+body[data-layout="zen"] .hero-img{
+  opacity:1;filter:contrast(1.04) saturate(1.06);
+  /* 源图 1600×720 铺满首屏已放大约 1.16 倍，再叠 scale 动画会让浏览器
+     每帧重采样位图 —— 图片会一直处于「糊」的状态。要高清就不能动它。 */
+  transform:none;animation:none;
+}
+/* 遮罩：把照片「洗」进宣纸里 —— 中段留出实景，上下皆化开 */
+body[data-layout="zen"] .hero::after{
+  background:
+    /* 顶部极轻一层，仅保证导航可读；中段完全不加雾，保住画面锐度 */
+    linear-gradient(180deg,rgba(234,240,232,.42) 0%,rgba(234,240,232,0) 14%,rgba(234,240,232,0) 58%,rgba(234,240,232,.26) 80%,var(--z-bg) 100%),
+    /* 文字区托一块宣纸光晕：只罩住标题+副标题+按钮这一团，不糊全幅。
+       画面提实后字直接压在树林上会读不清，这层是「垫纸」不是「洗图」。 */
+    radial-gradient(ellipse 44% 30% at 50% 50%,rgba(240,245,238,.78) 0%,rgba(240,245,238,.42) 46%,rgba(240,245,238,.1) 72%,transparent 100%);
+}
+body[data-layout="zen"] .hero-inner{align-items:center;text-align:center;justify-content:center;padding:0 34px}
+body[data-layout="zen"] .hero-tag{
+  color:var(--z-gold-2);background:rgba(246,250,244,.94);
+  border:0;border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--z-line-2),0 2px 14px rgba(20,40,30,.18);
+  letter-spacing:.56em;text-indent:.56em;
+  font-size:11.5px;margin-bottom:34px;padding:7px 22px;
+}
+body[data-layout="zen"] .hero h1{
+  font-family:var(--z-serif);
+  font-size:60px;line-height:1.35;letter-spacing:.4em;text-indent:.4em;font-weight:400;
+  /* 墨落金：顶部浓墨、底部略带金，像墨里掺了一点金粉 */
+  background:linear-gradient(180deg,#16211c 40%,#33463b 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  /* 照片提实后标题要压得住：外圈一圈宣纸光晕 */
+  filter:drop-shadow(0 0 18px rgba(240,245,238,.95)) drop-shadow(0 0 4px rgba(240,245,238,.9));
+  margin:0;
+}
+body[data-layout="zen"] .hero p.sub{
+  max-width:520px;margin-top:30px;color:#1e2b25;
+  letter-spacing:.2em;line-height:2.3;font-size:14px;font-weight:600;
+  text-shadow:0 0 10px rgba(240,245,238,1),0 0 3px rgba(240,245,238,1);
+}
+body[data-layout="zen"] .hero-actions{justify-content:center;margin-top:48px;gap:18px}
+/* 按钮：胶囊 */
+body[data-layout="zen"] .btn{
+  border-radius:999px;letter-spacing:.34em;text-indent:.34em;font-size:13px;
+  padding:14px 34px;position:relative;
+  transition:background .5s,color .5s,box-shadow .5s,transform .5s;
+}
+body[data-layout="zen"] .btn-primary{
+  background:var(--z-ink);color:var(--z-bg-2);
+  box-shadow:inset 0 0 0 1px var(--z-ink),0 4px 18px rgba(20,40,30,.3);
+}
+body[data-layout="zen"] .btn-primary:hover{background:var(--z-gold-2);box-shadow:inset 0 0 0 1px var(--z-gold-2);color:#fff;transform:translateY(-2px)}
+body[data-layout="zen"] .btn-ghost{
+  border:0;color:var(--z-ink);background:rgba(246,250,244,.94);
+  box-shadow:inset 0 0 0 1px var(--z-line-2),0 2px 14px rgba(20,40,30,.18);
+}
+body[data-layout="zen"] .btn-ghost:hover{background:#fff;color:var(--z-gold-2)}
+body[data-layout="zen"] .hero-cap{
+  color:var(--z-muted);letter-spacing:.24em;font-size:11px;right:34px;bottom:24px;
+}
+
+/* ── 快讯条：无底色，上下各一道晕染线 ── */
+body[data-layout="zen"] .ticker{
+  background:transparent;border:0;position:relative;
+}
+body[data-layout="zen"] .ticker::before,
+body[data-layout="zen"] .ticker::after{
+  content:"";position:absolute;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--z-line-2) 20%,var(--z-line-2) 80%,transparent);
+}
+body[data-layout="zen"] .ticker::before{top:0}
+body[data-layout="zen"] .ticker::after{bottom:0}
+body[data-layout="zen"] .ticker-inner{height:56px}
+body[data-layout="zen"] .ticker-label{
+  color:var(--z-gold);border-right:0;padding-right:0;letter-spacing:.4em;
+  font-family:var(--z-serif);font-size:13px;
+}
+body[data-layout="zen"] .ticker-label::after{
+  content:"";display:inline-block;width:4px;height:4px;margin-left:16px;
+  border-radius:50%;background:var(--z-gold);vertical-align:3px;
+}
+body[data-layout="zen"] .ticker-track span{color:var(--z-ink-2);letter-spacing:.06em}
+body[data-layout="zen"] .ticker-more{color:var(--z-muted);letter-spacing:.2em}
+
+/* ── 区块：极大留白；区块之间悬一枚小圆相（母题呼应首屏） ── */
+body[data-layout="zen"] .section{padding:36px 0;position:relative}
+body[data-layout="zen"] .section.alt{
+  background:linear-gradient(180deg,transparent,rgba(92,120,100,.04) 30%,rgba(92,120,100,.04) 70%,transparent);
+  border:0;
+}
+body[data-layout="zen"] .section + .section::before{
+  content:"";position:absolute;top:0;left:50%;
+  width:1px;height:18px;
+  background:linear-gradient(180deg,transparent,rgba(92,120,100,.26));
+}
+body[data-layout="zen"] .section + .section::after{
+  content:"";position:absolute;top:20px;left:50%;
+  width:14px;height:14px;margin-left:-7px;border-radius:50%;
+  border:1px solid rgba(92,120,100,.46);
+  -webkit-mask:conic-gradient(from 40deg,transparent 0 30deg,#000 30deg 360deg);
+          mask:conic-gradient(from 40deg,transparent 0 30deg,#000 30deg 360deg);
+}
+
+/* ── 竖排题签（核心识别）：贴一道晕染金线，起笔渐显、收笔落圆点 ── */
+body[data-layout="zen"] .sec-head{
+  display:flex;align-items:baseline;gap:18px;
+  border-bottom:0;padding-bottom:0;margin-bottom:22px;
+}
+/* 题签改横排：原来竖排 4 字高达 106px，把英文副题和「更多」甩到很远，
+   区块头部空旷且内容被压到很下面。横排后整块头部降到 ~40px。 */
+body[data-layout="zen"] .sec-head .cn{
+  font-family:var(--z-serif);
+  font-size:26px;font-weight:500;line-height:1.3;
+  letter-spacing:.3em;color:var(--z-ink);
+  padding-right:18px;
+  position:relative;white-space:nowrap;
+}
+/* 题签后的线：不用 border，改用渐隐的晕染线 */
+body[data-layout="zen"] .sec-head .cn::before{
+  content:"";position:absolute;right:0;top:2px;bottom:2px;width:1px;
+  background:linear-gradient(180deg,transparent,var(--z-gold) 30%,var(--z-gold) 82%,transparent);
+}
+/* 收笔：一枚空心圆点（替代上一版的菱形） */
+body[data-layout="zen"] .sec-head .cn::after{
+  content:"";position:absolute;right:-4px;bottom:-9px;width:8px;height:8px;
+  border-radius:50%;background:var(--z-bg);
+  box-shadow:inset 0 0 0 1px var(--z-gold);
+}
+body[data-layout="zen"] .sec-head .en{
+  color:var(--z-muted);letter-spacing:.5em;font-size:10px;text-transform:uppercase;
+}
+body[data-layout="zen"] .sec-head .more{
+  margin:0 0 0 auto;padding:7px 18px;
+  color:var(--z-muted);letter-spacing:.24em;font-size:12.5px;
+  border-radius:999px;
+  box-shadow:inset 0 0 0 1px transparent;
+  transition:box-shadow .5s,color .5s,background .5s;
+}
+body[data-layout="zen"] .sec-head .more:hover{
+  color:var(--z-gold-2);background:rgba(140,122,69,.07);
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+}
+body[data-layout="zen"] .sec-note{
+  color:var(--z-muted);margin:0 0 26px;letter-spacing:.06em;font-size:12.5px;line-height:2;
+  max-width:760px;
+}
+
+/* ── 法讯：纵向堆叠的圆角长卷 ── */
+body[data-layout="zen"] .news-grid{grid-template-columns:1fr;gap:22px}
+body[data-layout="zen"] .news-col{
+  background:var(--z-bg-2);
+  border:1px solid var(--z-line);border-radius:var(--z-r);
+  padding:22px 28px 18px;
+  box-shadow:0 1px 24px rgba(60,90,70,.05);
+  transition:border-color .8s,box-shadow .8s;
+}
+body[data-layout="zen"] .news-col:hover{
+  border-color:var(--z-line-2);box-shadow:0 6px 30px rgba(60,90,70,.08);
+}
+body[data-layout="zen"] .news-col .col-head{
+  border-bottom:0;padding:0 0 14px;align-items:baseline;
+  justify-content:flex-start;gap:12px;
+}
+/* 英文副题紧跟中文标题，不再被推到最右（原来中间空 800px，显得散） */
+body[data-layout="zen"] .news-col .col-head em{margin-left:0}
+body[data-layout="zen"] .news-col .col-head h3{
+  color:var(--z-ink);letter-spacing:.3em;font-family:var(--z-serif);
+  font-weight:500;font-size:18px;position:relative;padding-left:18px;
+}
+/* 栏目标题前的小圆点（替代菱形） */
+body[data-layout="zen"] .news-col .col-head h3::before{
+  content:"";position:absolute;left:0;top:50%;margin-top:-3px;
+  width:6px;height:6px;border-radius:50%;
+  box-shadow:inset 0 0 0 1px var(--z-gold);
+}
+body[data-layout="zen"] .news-col .col-head em{color:var(--z-muted);letter-spacing:.3em;font-size:10.5px}
+body[data-layout="zen"] .tabs{padding:0 0 0 18px;border-bottom:0;gap:6px}
+body[data-layout="zen"] .tab{
+  color:var(--z-muted);font-size:12.5px;letter-spacing:.18em;padding:5px 16px 6px;
+  border-bottom:0;border-radius:999px;margin-bottom:0;
+  transition:color .5s,background .5s,box-shadow .5s;
+}
+body[data-layout="zen"] .tab:hover{color:var(--z-gold-2)}
+body[data-layout="zen"] .tab.is-on{
+  color:var(--z-gold-2);font-weight:400;
+  background:rgba(140,122,69,.08);
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+}
+body[data-layout="zen"] .list{padding:10px 0 0}
+body[data-layout="zen"] .list li{
+  border-bottom:0;padding:15px 0;gap:24px;position:relative;
+}
+body[data-layout="zen"] .list li + li::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,var(--z-line),rgba(92,120,100,.06) 60%,transparent);
+}
+body[data-layout="zen"] .list a{color:var(--z-ink-2);font-size:14px;line-height:1.85;transition:color .6s,padding-left .6s}
+body[data-layout="zen"] .list a:hover{color:var(--z-gold-2);padding-left:4px}
+body[data-layout="zen"] .list .date{
+  color:var(--z-muted);font-family:Georgia,"Times New Roman",serif;
+  letter-spacing:.08em;font-size:11.5px;
+}
+
+/* 近期法会：圆角卡 + 极淡金晕底 */
+body[data-layout="zen"] .dharma-card{
+  background:
+    radial-gradient(420px 220px at 0% 0%,rgba(140,122,69,.09),transparent 72%),
+    var(--z-bg-2);
+  background-image:radial-gradient(420px 220px at 0% 0%,rgba(140,122,69,.09),transparent 72%);
+  border:1px solid var(--z-line);border-radius:var(--z-r);
+  box-shadow:0 1px 24px rgba(60,90,70,.05);
+  padding:0 0 10px;margin-top:0;
+}
+body[data-layout="zen"] .dharma-card .col-head{
+  background:transparent;border-bottom:0;padding:26px 30px 6px;
+}
+body[data-layout="zen"] .dharma-card .col-head h3{color:var(--z-gold-2);letter-spacing:.4em}
+body[data-layout="zen"] .dharma-card .col-head h3::before{box-shadow:inset 0 0 0 1px var(--z-gold-2)}
+body[data-layout="zen"] .dharma-card .col-head em{color:var(--z-muted)}
+body[data-layout="zen"] .dharma-body{padding:6px 30px 16px}
+body[data-layout="zen"] .dharma-item{border-bottom:0;padding:16px 0;position:relative}
+body[data-layout="zen"] .dharma-item + .dharma-item::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,var(--z-line),rgba(92,120,100,.06) 60%,transparent);
+}
+body[data-layout="zen"] .dharma-item .tag{
+  color:var(--z-gold-2);border:0;border-radius:999px;
+  background:rgba(140,122,69,.07);
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+  letter-spacing:.24em;font-size:10.5px;padding:3px 12px;
+}
+body[data-layout="zen"] .dharma-item h4{
+  color:var(--z-ink);font-family:var(--z-serif);font-weight:400;letter-spacing:.16em;font-size:16.5px;
+}
+body[data-layout="zen"] .dharma-item p{color:var(--z-muted);font-size:13px}
+body[data-layout="zen"] .dharma-foot{
+  color:var(--z-muted);border-top:0;letter-spacing:.12em;font-size:12px;padding-left:30px;padding-right:30px;
+}
+
+/* ── 殿堂与胜迹：月洞门券窗 —— 上圆下方，以圆框景 ── */
+body[data-layout="zen"] .grid-6{grid-template-columns:repeat(2,1fr);gap:34px}
+body[data-layout="zen"] .tile{
+  /* 券窗：顶部成半圆拱，底部收小圆角 —— 取景如月洞门。
+     照片在上、文字在下（文字写在纸面，不压在照片上），故用纵向堆叠。 */
+  display:flex;flex-direction:column;
+  border-radius:260px 260px 22px 22px;
+  background:var(--z-bg-2);
+  box-shadow:0 1px 24px rgba(60,90,70,.06);
+  transition:transform .9s cubic-bezier(.2,.7,.2,1),box-shadow .9s;
+}
+body[data-layout="zen"] .tile:hover{transform:translateY(-4px);box-shadow:0 10px 36px rgba(60,90,70,.12)}
+body[data-layout="zen"] .tile img{
+  height:400px;flex:0 0 auto;filter:grayscale(.36) contrast(.99) brightness(1);
+  transition:filter 1.4s cubic-bezier(.2,.7,.2,1),transform 1.8s cubic-bezier(.2,.7,.2,1);
+}
+body[data-layout="zen"] .tile:hover img{filter:grayscale(0);transform:scale(1.03)}
+/* 遮罩只盖照片区底部，让照片边缘「化」进纸面，而不是横切一刀 */
+body[data-layout="zen"] .tile::after{
+  top:0;left:0;right:0;bottom:auto;height:400px;
+  background:linear-gradient(180deg,rgba(234,240,232,0) 66%,rgba(245,249,243,.88) 100%);
+}
+/* 券窗外再套一道极淡金线，像门套 */
+body[data-layout="zen"] .tile::before{
+  content:"";position:absolute;z-index:3;inset:8px;
+  border-radius:252px 252px 16px 16px;
+  box-shadow:inset 0 0 0 1px rgba(92,120,100,.2);
+  pointer-events:none;
+}
+/* 文字区：静态排在照片下方（基础样式是 absolute 压在图上，此处改为文档流） */
+body[data-layout="zen"] .tile-txt{position:relative;z-index:2;padding:22px 30px 28px}
+body[data-layout="zen"] .tile-txt h3{
+  font-family:var(--z-serif);letter-spacing:.42em;font-weight:400;font-size:20px;color:var(--z-ink);
+}
+body[data-layout="zen"] .tile-txt p{color:var(--z-ink-2);letter-spacing:.06em}
+body[data-layout="zen"] .tile .badge{
+  background:rgba(245,249,243,.86);color:var(--z-gold-2);
+  border:0;border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+  letter-spacing:.26em;font-size:10.5px;padding:4px 14px;
+  backdrop-filter:blur(6px);
+}
+
+/* ── 教观 / 行门 / 法脉：圆窗取景，文字居中 ── */
+body[data-layout="zen"] .grid-3{gap:44px}
+body[data-layout="zen"] .entry{
+  background:transparent;border:0;border-radius:0;
+  transition:transform .9s cubic-bezier(.2,.7,.2,1);
+}
+body[data-layout="zen"] .entry:hover{box-shadow:none;transform:translateY(-4px)}
+/* 圆窗：图片落在正圆里 */
+body[data-layout="zen"] .entry-img{
+  width:236px;height:236px;margin:0 auto;
+  border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 1px var(--z-line-2),0 0 0 9px rgba(140,122,69,.06);
+}
+body[data-layout="zen"] .entry-img img{
+  filter:grayscale(.36) brightness(1);
+  transition:filter 1.4s cubic-bezier(.2,.7,.2,1),transform 1.6s cubic-bezier(.2,.7,.2,1);
+}
+body[data-layout="zen"] .entry:hover .entry-img img{filter:grayscale(0);transform:scale(1.05)}
+body[data-layout="zen"] .entry-body{padding:26px 6px 0;text-align:center;align-items:center}
+body[data-layout="zen"] .entry-body h3{
+  color:var(--z-ink);font-family:var(--z-serif);font-weight:400;letter-spacing:.42em;
+  font-size:18px;text-indent:.42em;
+}
+body[data-layout="zen"] .entry-body p{color:var(--z-muted);font-size:13.5px;line-height:2}
+body[data-layout="zen"] .entry-body .go{
+  color:var(--z-gold);letter-spacing:.3em;font-size:12px;
+  padding:5px 18px;border-radius:999px;
+  box-shadow:inset 0 0 0 1px transparent;
+  transition:box-shadow .5s,background .5s;
+}
+body[data-layout="zen"] .entry:hover .entry-body .go{
+  box-shadow:inset 0 0 0 1px var(--z-line-2);background:rgba(140,122,69,.07);
+}
+body[data-layout="zen"] .entry .badge{
+  background:rgba(245,249,243,.86);color:var(--z-gold-2);
+  border:0;border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--z-line-2);letter-spacing:.3em;font-size:10.5px;
+  backdrop-filter:blur(6px);
+}
+
+/* ── 山门：正文窄栏居右；沿革多口径横向排开 ── */
+body[data-layout="zen"] .about{grid-template-columns:1fr;gap:46px}
+body[data-layout="zen"] .about-main{max-width:740px;margin-left:auto;margin-right:0}
+body[data-layout="zen"] .about-lead{
+  font-family:var(--z-serif);font-size:17px;line-height:2.15;color:var(--z-ink);
+  letter-spacing:.06em;margin-bottom:34px;
+}
+/* 事实卡：圆角小卡，各自留缝，不再拼成硬边表格 */
+body[data-layout="zen"] .about-facts{
+  grid-template-columns:repeat(4,1fr);gap:12px;background:transparent;border:0;
+}
+body[data-layout="zen"] .fact{
+  background:var(--z-bg-2);
+  border:1px solid var(--z-line);border-radius:16px;
+  padding:16px 18px;
+  transition:border-color .6s;
+}
+body[data-layout="zen"] .fact:hover{border-color:var(--z-line-2)}
+body[data-layout="zen"] .fact span{color:var(--z-muted);letter-spacing:.3em;font-size:11px}
+body[data-layout="zen"] .fact strong{
+  color:var(--z-gold-2);font-family:var(--z-serif);font-weight:400;
+  font-size:16px;letter-spacing:.14em;margin-top:8px;
+}
+body[data-layout="zen"] .about-side{
+  background:transparent;border:0;
+  padding:0;
+}
+body[data-layout="zen"] .about-side h3{
+  color:var(--z-muted);font-family:var(--z-serif);font-weight:400;
+  letter-spacing:.4em;font-size:14px;margin-bottom:20px;
+}
+body[data-layout="zen"] .founding{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+}
+body[data-layout="zen"] .founding li{
+  flex-direction:column;gap:6px;align-items:flex-start;
+  background:var(--z-bg-2);
+  border:1px solid rgba(92,120,100,.14);border-radius:16px;
+  padding:16px 18px;
+}
+body[data-layout="zen"] .founding em{
+  flex:0 0 auto;color:var(--z-gold);font-family:var(--z-serif);
+  letter-spacing:.24em;font-size:13px;
+}
+body[data-layout="zen"] .founding span{color:var(--z-ink-2);font-size:13.5px}
+body[data-layout="zen"] .about-note{
+  color:var(--z-muted);border-top:0;
+  letter-spacing:.04em;margin-top:24px;padding:14px 20px;
+  border-radius:14px;background:rgba(92,120,100,.06);
+}
+
+/* ── 经论荐读：圆角长条，编号落在一枚小圆相里 ── */
+body[data-layout="zen"] .canon-list{grid-template-columns:1fr;gap:14px}
+body[data-layout="zen"] .canon{
+  display:grid;grid-template-columns:76px 1fr;gap:0 30px;align-items:start;
+  background:var(--z-bg-2);
+  border:1px solid var(--z-line);border-radius:var(--z-r);
+  box-shadow:0 1px 24px rgba(60,90,70,.05);
+  padding:26px 30px;transition:border-color .8s,box-shadow .8s;
+}
+/* 编号独占左列并纵向跨满；其余一律落右列按行堆叠。
+   不显式指定列的话，grid 自动布局会把每个子元素各占一列，文字被挤成竖条。 */
+body[data-layout="zen"] .canon > .no{grid-column:1;grid-row:1 / span 4}
+body[data-layout="zen"] .canon > *:not(.no){grid-column:2}
+body[data-layout="zen"] .canon:hover{
+  border-color:var(--z-line-2);box-shadow:0 6px 30px rgba(60,90,70,.08);
+}
+/* 编号圆相：一笔不闭合的小圆，数字落其中 */
+body[data-layout="zen"] .canon .no{
+  width:56px;height:56px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-family:Georgia,"Times New Roman",serif;
+  color:var(--z-gold-2);font-size:19px;line-height:1;letter-spacing:.02em;
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+  position:relative;
+}
+body[data-layout="zen"] .canon .no::after{
+  content:"";position:absolute;inset:-1px;border-radius:50%;
+  -webkit-mask:conic-gradient(from 60deg,transparent 0 34deg,#000 34deg 360deg);
+          mask:conic-gradient(from 60deg,transparent 0 34deg,#000 34deg 360deg);
+  box-shadow:inset 0 0 0 1px var(--z-gold);
+}
+body[data-layout="zen"] .canon h3{
+  color:var(--z-ink);font-family:var(--z-serif);font-weight:400;letter-spacing:.3em;font-size:19px;
+  margin:0 0 10px;
+}
+body[data-layout="zen"] .canon .say{
+  color:var(--z-gold-2);font-family:var(--z-serif);font-size:14.5px;line-height:2;
+  border-left:0;border-radius:0 14px 14px 0;
+  background:linear-gradient(90deg,rgba(140,122,69,.09),transparent 82%);
+  padding:8px 16px;margin-bottom:12px;
+}
+body[data-layout="zen"] .canon p{color:var(--z-muted);font-size:13.5px;max-width:660px}
+
+/* ── 福田：单列圆角条目 ── */
+body[data-layout="zen"] .merit-list{grid-template-columns:1fr;gap:14px}
+body[data-layout="zen"] .merit{
+  display:grid;grid-template-columns:210px 1fr;gap:0 36px;align-items:baseline;
+  background:var(--z-bg-2);background-image:none;
+  border:1px solid var(--z-line);border-radius:var(--z-r);
+  box-shadow:0 1px 24px rgba(60,90,70,.05);
+  padding:26px 30px;
+  transition:border-color .8s,box-shadow .8s;
+}
+/* 分类标签与标题落左列（自动按行堆叠），说明文字独占右列并纵向居中 */
+body[data-layout="zen"] .merit > .cat-tag{grid-column:1;justify-self:start}
+body[data-layout="zen"] .merit > h3{grid-column:1}
+body[data-layout="zen"] .merit > p{grid-column:2;grid-row:1 / span 3;align-self:center}
+body[data-layout="zen"] .merit:hover{
+  box-shadow:0 6px 30px rgba(60,90,70,.08);transform:none;border-color:var(--z-line-2);
+}
+body[data-layout="zen"] .merit h3{
+  color:var(--z-gold-2);font-family:var(--z-serif);font-weight:400;
+  letter-spacing:.4em;font-size:18px;margin:0;position:relative;padding-left:18px;
+}
+body[data-layout="zen"] .merit h3::before{
+  content:"";position:absolute;left:0;top:50%;margin-top:-3px;
+  width:6px;height:6px;border-radius:50%;
+  box-shadow:inset 0 0 0 1px var(--z-gold);
+}
+body[data-layout="zen"] .merit p{color:var(--z-muted);font-size:13.5px;line-height:1.95}
+body[data-layout="zen"] .merit-note{
+  background:rgba(140,122,69,.06);border:0;border-radius:16px;
+  color:var(--z-ink-2);padding:16px 22px;font-size:12.5px;letter-spacing:.04em;
+}
+
+/* ── 客堂：上下堆叠 —— 表格通栏，联系卡收成圆角窄栏 ── */
+body[data-layout="zen"] .visit{grid-template-columns:1fr;gap:26px}
+body[data-layout="zen"] .visit-table th,
+body[data-layout="zen"] .visit-table td{
+  border-bottom:0;color:var(--z-ink-2);padding:15px 4px;position:relative;
+}
+body[data-layout="zen"] .visit-table tr + tr td::before,
+body[data-layout="zen"] .visit-table tr + tr th::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,var(--z-line),rgba(92,120,100,.06) 60%,transparent);
+}
+body[data-layout="zen"] .visit-table th{color:var(--z-muted);letter-spacing:.3em;font-size:12px;width:130px}
+body[data-layout="zen"] .map-card{
+  background:
+    radial-gradient(380px 200px at 100% 0%,rgba(140,122,69,.09),transparent 72%),
+    var(--z-bg-2);
+  background-image:radial-gradient(380px 200px at 100% 0%,rgba(140,122,69,.09),transparent 72%);
+  border:1px solid var(--z-line);border-radius:var(--z-r);
+  box-shadow:0 1px 24px rgba(60,90,70,.05);
+  padding:30px 34px;
+  display:grid;grid-template-columns:1fr auto;gap:8px 40px;align-items:end;
+}
+body[data-layout="zen"] .map-card h3{
+  color:var(--z-gold-2);font-family:var(--z-serif);font-weight:400;letter-spacing:.4em;
+  grid-column:1;margin-bottom:6px;
+}
+body[data-layout="zen"] .map-card p{color:var(--z-muted);grid-column:1;margin:0}
+body[data-layout="zen"] .map-phone{
+  color:var(--z-gold-2);font-family:Georgia,"Times New Roman",serif;
+  font-size:30px;letter-spacing:.08em;grid-column:2;grid-row:1 / span 2;align-self:end;
+}
+body[data-layout="zen"] .map-phone small{color:var(--z-muted);letter-spacing:.24em;font-size:11px}
+
+/* ── 客堂问答 ── */
+body[data-layout="zen"] .qa-block{border-top:0;padding-top:0;margin-top:46px}
+body[data-layout="zen"] .qa-title{
+  color:var(--z-gold-2);border-left:0;border-radius:0 14px 14px 0;
+  background:linear-gradient(90deg,rgba(140,122,69,.09),transparent 78%);
+  font-family:var(--z-serif);font-weight:400;letter-spacing:.4em;padding:8px 18px;
+}
+body[data-layout="zen"] .qa-list{
+  background:var(--z-bg-2);
+  border:1px solid var(--z-line);border-radius:var(--z-r);
+  box-shadow:0 1px 24px rgba(60,90,70,.05);
+  padding:6px 28px;
+}
+body[data-layout="zen"] .qa{border-bottom:0;padding:20px 0;position:relative}
+body[data-layout="zen"] .qa + .qa::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,var(--z-line),rgba(92,120,100,.06) 60%,transparent);
+}
+body[data-layout="zen"] .qa summary{color:var(--z-ink-2);letter-spacing:.06em}
+body[data-layout="zen"] .qa summary::before{
+  background:transparent;color:var(--z-gold);border-radius:50%;
+  box-shadow:inset 0 0 0 1px var(--z-line-2);font-family:var(--z-serif);
+}
+body[data-layout="zen"] .qa summary::after{color:var(--z-gold-3)}
+body[data-layout="zen"] .qa p{color:var(--z-muted)}
+body[data-layout="zen"] .qa-more{color:var(--z-gold);letter-spacing:.2em}
+
+/* ── 朝山路线：圆角卡 ── */
+body[data-layout="zen"] .route-row{gap:18px;margin-top:44px}
+body[data-layout="zen"] .route-item{
+  background:var(--z-bg-2);
+  border:1px solid var(--z-line);border-radius:var(--z-r);
+  box-shadow:0 1px 24px rgba(60,90,70,.05);
+  padding:26px 28px;transition:border-color .8s,transform .9s cubic-bezier(.2,.7,.2,1),box-shadow .8s;
+}
+body[data-layout="zen"] .route-item:hover{
+  border-color:var(--z-line-2);box-shadow:0 6px 30px rgba(60,90,70,.08);transform:translateY(-3px);
+}
+body[data-layout="zen"] .route-item h4{
+  color:var(--z-gold-2);font-family:var(--z-serif);font-weight:400;letter-spacing:.3em;
+}
+body[data-layout="zen"] .route-item p{color:var(--z-muted)}
+body[data-layout="zen"] .route-meta{color:var(--z-moss);letter-spacing:.2em}
+
+/* 分类标签（与后台栏目分类同源）：胶囊 */
+body[data-layout="zen"] .cat-tag{
+  color:var(--z-gold);background:rgba(140,122,69,.06);
+  border:0;border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+  letter-spacing:.18em;padding:3px 13px;
+}
+
+/* ── 页脚：比正文沉一层的纸，顶部一道晕染金 ── */
+body[data-layout="zen"] .site-footer{
+  background:#dbe5d8;color:var(--z-muted);
+  border-top:0;padding:64px 0 32px;position:relative;
+}
+body[data-layout="zen"] .site-footer::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--z-gold) 50%,transparent);
+}
+body[data-layout="zen"] .site-footer h4{
+  color:var(--z-ink);font-family:var(--z-serif);font-weight:400;letter-spacing:.4em;font-size:14px;
+}
+body[data-layout="zen"] .footer-brand strong{
+  color:var(--z-gold-2);font-family:var(--z-serif);letter-spacing:.5em;font-weight:400;font-size:22px;
+}
+body[data-layout="zen"] .footer-brand p{color:var(--z-muted)}
+body[data-layout="zen"] .site-footer a{color:var(--z-ink-2)}
+body[data-layout="zen"] .site-footer a:hover{color:var(--z-gold-2)}
+body[data-layout="zen"] .copyright{border-top:0;color:var(--z-muted);position:relative}
+body[data-layout="zen"] .legal-row{
+  border-top:0;color:var(--z-muted);position:relative;
+}
+body[data-layout="zen"] .copyright::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--z-line-2) 50%,transparent);
+}
+
+/* 返回顶部：圆相 */
+body[data-layout="zen"] .to-top{
+  background:rgba(245,249,243,.92);color:var(--z-gold);border-radius:50%;
+  box-shadow:inset 0 0 0 1px var(--z-line-2),0 2px 14px rgba(60,90,70,.12);
+  backdrop-filter:blur(10px);
+  transition:background .5s,color .5s,transform .5s;
+}
+body[data-layout="zen"] .to-top:hover{
+  background:var(--z-gold-2);color:#fff;transform:translateY(-3px);
+}
+
+/* ── 详情页 ── */
+body[data-layout="zen"] .article-wrap{padding:40px 0 90px}
+body[data-layout="zen"] .article{
+  background:var(--z-bg-2);
+  border:1px solid var(--z-line);border-radius:var(--z-r-lg);
+  box-shadow:0 2px 34px rgba(60,90,70,.07);
+}
+body[data-layout="zen"] .article-head{padding:38px 46px 0}
+body[data-layout="zen"] .article-head h1{
+  color:var(--z-ink);font-family:var(--z-serif);font-weight:400;letter-spacing:.18em;
+}
+body[data-layout="zen"] .article-meta{border-bottom:0;position:relative}
+body[data-layout="zen"] .article-meta::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:1px;
+  background:linear-gradient(90deg,var(--z-line-2),rgba(92,120,100,.06) 70%,transparent);
+}
+body[data-layout="zen"] .chip{
+  background:rgba(140,122,69,.06);border:0;color:var(--z-muted);
+  border-radius:999px;box-shadow:inset 0 0 0 1px var(--z-line-2);
+  letter-spacing:.16em;padding:3px 14px;
+}
+body[data-layout="zen"] .prose{padding:28px 46px 0;color:var(--z-ink-2)}
+body[data-layout="zen"] .prose h2,
+body[data-layout="zen"] .prose h3{
+  color:var(--z-ink);font-family:var(--z-serif);font-weight:400;letter-spacing:.2em;
+}
+body[data-layout="zen"] .prose img{border:0;border-radius:16px;filter:grayscale(.14)}
+body[data-layout="zen"] .prose a{color:var(--z-gold);border-bottom-color:var(--z-line-2)}
+body[data-layout="zen"] .prose blockquote{
+  background:linear-gradient(90deg,rgba(140,122,69,.1),transparent 86%);
+  border-left:0;border-radius:0 16px 16px 0;color:var(--z-ink-2);
+}
+body[data-layout="zen"] .article-foot{border-top:0;margin:30px 46px 0;position:relative}
+body[data-layout="zen"] .article-foot::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,var(--z-line-2),rgba(92,120,100,.06) 70%,transparent);
+}
+body[data-layout="zen"] .article-note{color:var(--z-muted)}
+body[data-layout="zen"] .btn-ghost-dark{
+  border:0;color:var(--z-ink-2);background:transparent;border-radius:999px;
+  box-shadow:inset 0 0 0 1px var(--z-line-2);
+  letter-spacing:.2em;transition:box-shadow .5s,color .5s,background .5s;
+}
+body[data-layout="zen"] .btn-ghost-dark:hover{
+  box-shadow:inset 0 0 0 1px var(--z-gold);color:var(--z-gold-2);
+  background:rgba(140,122,69,.08);
+}
+body[data-layout="zen"] .crumb,
+body[data-layout="zen"] .crumb a{color:var(--z-muted);letter-spacing:.12em}
+body[data-layout="zen"] .article-empty h1{color:var(--z-ink);font-family:var(--z-serif);font-weight:400}
+body[data-layout="zen"] .article-empty p{color:var(--z-muted)}
+
+/* 滚动渐显：比经典版更慢、更浅 —— 出现本身就是一次「缓缓放下」 */
+body[data-layout="zen"] .reveal{transition:opacity 1.4s ease,transform 1.4s cubic-bezier(.2,.7,.2,1)}
+body[data-layout="zen"] .reveal.in{opacity:1;transform:none}
+
+/* ── 响应式 ── */
+@media(max-width:1080px){
+  body[data-layout="zen"] .grid-3{grid-template-columns:repeat(2,1fr)}
+  body[data-layout="zen"] .about-facts{grid-template-columns:repeat(2,1fr)}
+  body[data-layout="zen"] .founding{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  body[data-layout="zen"] .wrap{padding:0 20px}
+  body[data-layout="zen"] .hero{height:74vh;min-height:480px}
+  body[data-layout="zen"] .hero-inner{padding:0 20px 48px}
+  body[data-layout="zen"] .hero h1{font-size:32px;letter-spacing:.22em;text-indent:.22em}
+  body[data-layout="zen"] .hero-tag{letter-spacing:.32em;text-indent:.32em}
+  body[data-layout="zen"] .section{padding:70px 0}
+  body[data-layout="zen"] .section + .section::before{height:36px}
+  body[data-layout="zen"] .section + .section::after{top:38px}
+
+  /* 窄屏竖排题签改为横排，避免占用横向空间 */
+  body[data-layout="zen"] .sec-head{
+    grid-template-columns:1fr;grid-template-areas:"cn" "en" "more";
+    gap:12px;margin-bottom:36px;
+  }
+  body[data-layout="zen"] .sec-head .cn{
+    writing-mode:horizontal-tb;
+    font-size:22px;letter-spacing:.36em;max-height:none;
+    padding:0 0 14px;
+  }
+  body[data-layout="zen"] .sec-head .cn::before{
+    right:0;left:0;top:auto;bottom:0;width:auto;height:1px;
+    background:linear-gradient(90deg,var(--z-gold) 0%,var(--z-gold) 30%,transparent 92%);
+  }
+  body[data-layout="zen"] .sec-head .cn::after{
+    right:auto;left:0;bottom:-4px;top:auto;
+  }
+  body[data-layout="zen"] .sec-head .en{padding-top:0}
+  body[data-layout="zen"] .sec-head .more{justify-self:start}
+  body[data-layout="zen"] .sec-note{padding-left:0;margin:-14px 0 28px}
+
+  body[data-layout="zen"] .grid-6,
+  body[data-layout="zen"] .grid-3,
+  body[data-layout="zen"] .founding{grid-template-columns:1fr}
+  body[data-layout="zen"] .about-facts{grid-template-columns:1fr}
+  body[data-layout="zen"] .tile{border-radius:200px 200px 20px 20px}
+  body[data-layout="zen"] .tile::before{border-radius:192px 192px 14px 14px}
+  body[data-layout="zen"] .tile img{height:300px}
+  body[data-layout="zen"] .tile::after{height:300px}
+  body[data-layout="zen"] .entry-img{width:200px;height:200px}
+  body[data-layout="zen"] .news-col{padding:22px 20px 20px}
+  body[data-layout="zen"] .dharma-card .col-head{padding:22px 20px 6px}
+  body[data-layout="zen"] .dharma-body{padding:6px 20px 14px}
+  body[data-layout="zen"] .dharma-foot{padding-left:20px;padding-right:20px}
+  body[data-layout="zen"] .merit{grid-template-columns:1fr;gap:10px;padding:22px 20px}
+  body[data-layout="zen"] .canon{grid-template-columns:56px 1fr;gap:0 18px;padding:22px 20px}
+  body[data-layout="zen"] .canon .no{width:48px;height:48px;font-size:17px}
+  body[data-layout="zen"] .map-card{grid-template-columns:1fr;padding:24px 22px}
+  body[data-layout="zen"] .map-phone{grid-column:1;grid-row:auto}
+  body[data-layout="zen"] .visit{gap:22px}
+  body[data-layout="zen"] .qa-list{padding:4px 20px}
+  body[data-layout="zen"] .route-item{padding:22px 20px}
+  body[data-layout="zen"] .article-head{padding:24px 20px 0}
+  body[data-layout="zen"] .prose{padding:20px 20px 0}
+  body[data-layout="zen"] .article-foot{margin:22px 20px 0}
+  body[data-layout="zen"] .nav{background:#eaf0e8}
+}
+
+/* ── 要闻（zen）：券窗取景 + 圆角卡，照片与文字各自成区 ── */
+body[data-layout="zen"] .feature.has-feature{display:block}
+body[data-layout="zen"] .feature .sec-head{margin-bottom:46px}
+body[data-layout="zen"] .feature-grid{grid-template-columns:repeat(2,1fr);gap:26px}
+body[data-layout="zen"] .feature-card{
+  background:var(--z-bg-2);
+  border:1px solid var(--z-line);border-radius:var(--z-r);
+  box-shadow:0 1px 24px rgba(60,90,70,.06);
+  transition:transform .9s cubic-bezier(.2,.7,.2,1),border-color .8s,box-shadow .8s;
+}
+body[data-layout="zen"] .feature-card:hover{
+  transform:translateY(-4px);border-color:var(--z-line-2);
+  box-shadow:0 10px 36px rgba(60,90,70,.12);
+}
+/* 券窗：顶部成拱，与「殿堂与胜迹」同一母题 */
+body[data-layout="zen"] .feature-img{background:var(--z-bg-3)}
+body[data-layout="zen"] .feature-img img{
+  height:300px;object-position:center 50%;
+  filter:grayscale(.3) contrast(.99);
+  transition:filter 1.4s cubic-bezier(.2,.7,.2,1),transform 1.8s cubic-bezier(.2,.7,.2,1);
+}
+body[data-layout="zen"] .feature-card:hover .feature-img img{filter:grayscale(0);transform:scale(1.03)}
+body[data-layout="zen"] .feature-body{padding:24px 30px 28px}
+body[data-layout="zen"] .feature-date{
+  color:var(--z-muted);letter-spacing:.2em;font-size:11.5px;
+}
+body[data-layout="zen"] .feature-body h3{
+  color:var(--z-ink);font-family:var(--z-serif);font-weight:400;
+  letter-spacing:.16em;font-size:21px;margin:10px 0 12px;
+  min-height:3em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+body[data-layout="zen"] .feature-body p{color:var(--z-muted);font-size:13.5px;line-height:1.95}
+body[data-layout="zen"] .feature-go{
+  color:var(--z-gold);letter-spacing:.3em;font-size:12px;margin-top:18px;
+  align-self:flex-start;padding:5px 18px;border-radius:999px;
+  box-shadow:inset 0 0 0 1px transparent;
+  transition:box-shadow .5s,background .5s;
+}
+body[data-layout="zen"] .feature-card:hover .feature-go{
+  box-shadow:inset 0 0 0 1px var(--z-line-2);background:rgba(92,120,100,.07);
+}
+@media(max-width:900px){
+  body[data-layout="zen"] .feature-grid{grid-template-columns:1fr}
+  body[data-layout="zen"] .feature-img img{height:230px}
+}

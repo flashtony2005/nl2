@@ -4,8 +4,8 @@ node_modules/
 
 # ===== build artifacts =====
 dist/
-webdist/
-h5dist/
+# 注意：server/webdist 与 server/h5dist 是官网/H5 的唯一源码（无构建脚本可重建），
+# 不是编译产物，必须纳入版本控制，故不再忽略。
 target/
 tgt_build4/
 .shots/
@@ -37,3 +37,6 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# ===== WorkBuddy 工作区私有记忆（不入库）=====
+.workbuddy/

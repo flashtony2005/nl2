@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>南岭禅寺 · 教宗天台 行归净土</title>
+<meta name="description" content="南岭禅寺位于湖南耒阳鹿岐峰，东晋肇始，名禅寺而实承天台宗。今以天台教观立宗、净土持名导行，提供法会通启、朝山礼佛与客堂咨询。" />
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="assets/css/site.css?v=20261208t" />
+<!-- 版式 B/C：与 classic 共用同一 HTML 骨架，规则全部以 body[data-layout="zen|palace"]
+     作用域限定，未打标记时完全不生效，因此三套可一次性引入、切换零闪屏。
+     site.js 读完 site_template.layout 后给 body 打标记。 -->
+<link rel="stylesheet" href="assets/css/theme-zen.css?v=20261208h" />
+<link rel="stylesheet" href="assets/css/theme-palace.css?v=20261208c" />
+</head>
+<body id="top">
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">南</span>
+      <span class="brand-text">
+        <strong>南岭禅寺</strong>
+        <span>耒阳 · 鹿岐峰</span>
+      </span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#shanmen">山门</a>
+      <a href="#fahui">法讯</a>
+      <a href="#jiaoguan">教观</a>
+      <a href="#xingmen">行门</a>
+      <a href="#famai">法脉</a>
+      <a href="#chashan">朝山</a>
+      <a href="#canon">经论</a>
+      <a href="#futian">福田</a>
+      <a href="#ketang">客堂</a>
+      <a href="#ketang" class="nav-cta">18890285548</a>
+    </nav>
+    <button class="burger" id="burger" aria-label="展开导航"><i></i><i></i><i></i></button>
+  </div>
+</header>
+
+<section class="hero">
+  <img class="hero-img" id="heroImg" alt="南岭禅寺重建规划效果图" />
+  <div class="wrap hero-inner">
+    <span class="hero-tag" id="heroTag"></span>
+    <h1 id="heroTitle"></h1>
+    <p class="sub" id="heroSub"></p>
+    <div class="hero-actions" id="heroActions"></div>
+  </div>
+  <div class="hero-cap" id="heroCap"></div>
+</section>
+
+<div class="ticker">
+  <div class="wrap ticker-inner">
+    <span class="ticker-label">法讯</span>
+    <div class="ticker-track"><span id="tickerText"></span></div>
+    <a class="ticker-more" href="#fahui">更多 ›</a>
+  </div>
+</div>
+
+<!-- 要闻：重点公告 / 纪念文章的大卡片位（featured 文章，取数见 site.js renderFeature） -->
+<section class="section feature" id="yaowen">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">要闻</span>
+      <span class="en">Featured</span>
+      <a class="more" href="#fahui">全部动态 ›</a>
+    </div>
+    <div class="feature-grid" id="featureGrid"></div>
+  </div>
+</section>
+
+<!-- 山门：寺院概况 -->
+<section class="section" id="shanmen">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">山门</span>
+      <span class="en">About the Temple</span>
+      <a class="more" href="#ketang">来寺参访 ›</a>
+    </div>
+    <div class="about">
+      <div class="about-main">
+        <p class="about-lead" id="aboutIntro"></p>
+        <div class="about-facts" id="aboutFacts"></div>
+      </div>
+      <div class="about-side">
+        <h3>始建沿革（多口径并列）</h3>
+        <ul class="founding" id="aboutFounding"></ul>
+        <p class="about-note" id="aboutNote"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 法讯：三栏 tab 列表 + 近期法会 -->
+<section class="section" id="fahui">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">法讯通启</span>
+      <span class="en">News &amp; Events</span>
+      <a class="more" href="#ketang">咨询客堂 ›</a>
+    </div>
+    <p class="sec-note">以下内容整理自寺院公众号公开通启与调研核验资料；法会日程以寺方最新通启为准。</p>
+    <div class="news-grid">
+      <div class="news-col" id="newsMain"></div>
+      <div class="news-col" id="newsSecond"></div>
+    </div>
+    <!-- 法会与共修：独立通栏。法讯三栏里的「法会 EVENTS」与它同源同数据，
+         已合并到这里 —— 法会只在这一处出现，避免同一批内容上下重复两遍。 -->
+    <div class="dharma-band" id="upcoming"></div>
+  </div>
+</section>
+
+<!-- 朝山：殿堂与胜迹 -->
+<section class="section alt" id="chashan">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">殿堂与胜迹</span>
+      <span class="en">Halls &amp; Scenery</span>
+      <a class="more" href="#ketang">来寺参访 ›</a>
+    </div>
+    <p class="sec-note">封面图含重建规划设计效果图与走访实景，难以逐张标注，具体以寺院现场为准。</p>
+    <div class="grid-6" id="halls"></div>
+    <div class="route-row" id="routeRow" hidden></div>
+  </div>
+</section>
+
+<!-- 法会与共修报名入口：与后台「报名与签到」打通，访客可在线报名 -->
+<section class="section" id="signup">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">在线报名</span>
+      <span class="en">Registration</span>
+      <a class="more" href="list.html?kind=nl_event">更多法会 ›</a>
+    </div>
+    <p class="sec-note">以下事项可在线登记；名额有限，额满后可按提示加入候补。报名后请保存核销码，凭码到现场签到。</p>
+    <div class="signup-grid" id="signupGrid"></div>
+    <p class="sg-empty" id="signupEmpty" hidden>当前暂无开放报名的事项，法会与义工招募请致电客堂 18890285548 咨询。</p>
+  </div>
+</section>
+
+<!-- 教观 / 行门 / 法脉 -->
+<section class="section" id="jiaoguan">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">教宗天台 · 行归净土</span>
+      <span class="en">Doctrine &amp; Practice</span>
+    </div>
+    <p class="sec-note">本寺名为禅寺而实承天台宗。教理以天台判教与止观为宗，行持以净土持名、回向为归——「教在天台，行在净土」。</p>
+    <div class="grid-3" id="pillars"></div>
+  </div>
+</section>
+
+<!-- 经论荐读 -->
+<section class="section alt" id="canon">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">经论荐读</span>
+      <span class="en">Canon</span>
+      <a class="more" href="#ketang">索请法宝 ›</a>
+    </div>
+    <div class="canon-list" id="canons"></div>
+  </div>
+</section>
+
+<!-- 福田 -->
+<section class="section" id="futian">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">福田功德</span>
+      <span class="en">Merit</span>
+      <a class="more" href="#ketang">登记咨询 ›</a>
+    </div>
+    <div class="merit-list" id="meritList"></div>
+    <p class="merit-note" id="meritNote"></p>
+  </div>
+</section>
+
+<!-- 客堂 / 交通 -->
+<section class="section" id="ketang">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="cn">来寺与客堂</span>
+      <span class="en">Visit &amp; Contact</span>
+    </div>
+    <div class="visit">
+      <table class="visit-table" id="visitTable"></table>
+      <aside class="map-card" id="visitCard"></aside>
+    </div>
+    <div class="qa-block" id="qaBlock" hidden>
+      <h3 class="qa-title">客堂问答</h3>
+      <div class="qa-list" id="qaList"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid" id="footerGrid"></div>
+    <div class="copyright">
+      <span id="copyright"></span>
+      <span>本页为重构演示版 · 内容口径见调研报告</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" aria-label="返回顶部">↑</button>
+
+<script src="assets/js/data.js?v=20261208u"></script>
+<!-- 标签表（栏目名 / 枚举中文）统一来自 /schema，须先于 site.js 加载 -->
+<script src="assets/js/labels.js?v=20261208a"></script>
+<script src="assets/js/site.js?v=20261208u"></script>
+<script src="assets/js/signup-ui.js?v=20261209a"></script>
+<script src="assets/js/signup-home.js?v=20261209a"></script>
+</body>
+</html>

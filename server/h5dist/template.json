@@ -1,0 +1,27 @@
+{
+  "layout": "classic",
+  "sections": {
+    "hero": 1,
+    "ticker": 1,
+    "yaowen": 1,
+    "shanmen": 1,
+    "fahui": 1,
+    "chashan": 1,
+    "jiaoguan": 1,
+    "canon": 1,
+    "futian": 1,
+    "ketang": 1,
+    "footer": 1
+  },
+  "surfaces": {
+    "site": ["hero", "ticker", "yaowen", "shanmen", "fahui", "chashan", "jiaoguan", "canon", "futian", "ketang", "footer"]
+  },
+  "site": {
+    "title": "南岭禅寺",
+    "tagline": "教宗天台 · 行归净土",
+    "sub": "耒阳 · 鹿岐峰",
+    "license": "",
+    "icp": "",
+    "legalNote": "本站仅作寺院信息展示，不开展线上宗教活动，不设线上功德箱与网络募捐；法会、祈福、福田登记一律经客堂办理。"
+  }
+}
