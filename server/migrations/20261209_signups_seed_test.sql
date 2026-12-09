@@ -1,0 +1,21 @@
+-- 报名与签到 · 端到端测试数据 seed
+-- 幂等：按固定 ID 先删后插，可重复执行；仅含测试活动与报名记录，不含账号/密码等敏感数据
+-- 导入：sqlite3 server/cms.db < server/migrations/20261209_signups_seed_test.sql
+
+BEGIN TRANSACTION;
+
+-- signup_registrations (4 rows)
+DELETE FROM signup_registrations WHERE id IN ('reg_5593a0682998', 'reg_a3f422b647ca', 'reg_7cf74bc786b5', 'reg_c353edff514b');
+INSERT INTO signup_registrations (id, tenant_id, activity_id, name, phone, role_label, attendee_count, note, status, checkin_code, checked_in_at, created_at, updated_at) VALUES ('reg_5593a0682998', 't_demo', 'act_23f874c59730', '测试信众甲', '13900000001', '信众', 1, '端到端测试', 'checked_in', 'NL2897', '2026-12-09T14:37:46.697Z', '2026-12-09T14:37:46.420Z', '2026-12-09T14:37:46.697Z');
+INSERT INTO signup_registrations (id, tenant_id, activity_id, name, phone, role_label, attendee_count, note, status, checkin_code, checked_in_at, created_at, updated_at) VALUES ('reg_a3f422b647ca', 't_demo', 'act_23f874c59730', '测试居士乙', '13900000002', '居士', 1, '端到端测试', 'confirmed', 'NL9761', '', '2026-12-09T14:37:46.494Z', '2026-12-09T14:37:46.494Z');
+INSERT INTO signup_registrations (id, tenant_id, activity_id, name, phone, role_label, attendee_count, note, status, checkin_code, checked_in_at, created_at, updated_at) VALUES ('reg_7cf74bc786b5', 't_demo', 'act_23f874c59730', '测试义工丙', '13900000003', '义工', 1, '端到端测试', 'waitlisted', 'NL6957', '', '2026-12-09T14:37:46.538Z', '2026-12-09T14:37:46.538Z');
+INSERT INTO signup_registrations (id, tenant_id, activity_id, name, phone, role_label, attendee_count, note, status, checkin_code, checked_in_at, created_at, updated_at) VALUES ('reg_c353edff514b', 't_demo', 'act_23f874c59730', '浏览器测试信众', '13700001234', '信众', 1, '', 'waitlisted', 'NL4376', '', '2026-12-09T14:39:12.444Z', '2026-12-09T14:39:12.444Z');
+
+-- signup_activities (4 rows)
+DELETE FROM signup_activities WHERE id IN ('act_23f874c59730', 'act_b9f076465e97', 'act_8e2433940c92', 'act_61bf7b42dc0a');
+INSERT INTO signup_activities (id, tenant_id, title, activity_type, summary, start_at, end_at, time_note, location, participant_roles_json, signup_deadline, display_until, capacity, waitlist_enabled, waitlist_capacity, auto_promote, article_id, embed_position, status, created_at, updated_at) VALUES ('act_23f874c59730', 't_demo', '浴佛法会·信众报名（端到端测试）', 'fahui', '四月初八浴佛节，限额参加，测试报名与签到全流程', '2027-05-13T09:00:00+08:00', '2027-05-13T11:00:00+08:00', '农历四月初八 上午九点', '大雄宝殿', '["信众","居士","义工"]', '2027-05-01T18:00:00+08:00', '2027-05-13T23:59:59+08:00', 2, 1, 5, 1, 'nl_event_n1796665712090768fce9a', 'both', 'open', '2026-12-09T14:37:46.353Z', '2026-12-09T14:37:46.353Z');
+INSERT INTO signup_activities (id, tenant_id, title, activity_type, summary, start_at, end_at, time_note, location, participant_roles_json, signup_deadline, display_until, capacity, waitlist_enabled, waitlist_capacity, auto_promote, article_id, embed_position, status, created_at, updated_at) VALUES ('act_b9f076465e97', 't_demo', '义工护持招募（端到端测试）', 'volunteer', '殿堂护持、香灯、素食厨房等岗位，随喜参与', '', '', '长期招募', '南岭禅寺客堂', '["义工","信众"]', '2027-06-30T18:00:00+08:00', '2027-06-30T23:59:59+08:00', 20, 1, 10, 1, '', 'both', 'open', '2026-12-09T14:48:57.885Z', '2026-12-09T14:48:57.885Z');
+INSERT INTO signup_activities (id, tenant_id, title, activity_type, summary, start_at, end_at, time_note, location, participant_roles_json, signup_deadline, display_until, capacity, waitlist_enabled, waitlist_capacity, auto_promote, article_id, embed_position, status, created_at, updated_at) VALUES ('act_8e2433940c92', 't_demo', '周末共修·止观入门（端到端测试）', 'practice', '天台止观基础指导与静坐共修', '', '', '每周六 14:00', '禅堂', '["信众","居士"]', '2027-06-30T18:00:00+08:00', '2027-06-30T23:59:59+08:00', 30, 1, 0, 1, '', 'both', 'open', '2026-12-09T14:48:57.948Z', '2026-12-09T14:48:57.948Z');
+INSERT INTO signup_activities (id, tenant_id, title, activity_type, summary, start_at, end_at, time_note, location, participant_roles_json, signup_deadline, display_until, capacity, waitlist_enabled, waitlist_capacity, auto_promote, article_id, embed_position, status, created_at, updated_at) VALUES ('act_61bf7b42dc0a', 't_demo', '讲经共读·法华经讲义（端到端测试）', 'lecture', '法师讲《妙法莲华经》，课后共读研讨', '', '', '每周日 09:30', '讲堂', '["信众","居士"]', '2027-06-30T18:00:00+08:00', '2027-06-30T23:59:59+08:00', 40, 0, 0, 1, '', 'both', 'open', '2026-12-09T14:48:57.998Z', '2026-12-09T14:48:57.998Z');
+
+COMMIT;
