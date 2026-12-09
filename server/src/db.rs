@@ -1613,6 +1613,65 @@ const MIGRATIONS: &[Migration] = &[
              WHERE kind = 'home_layout' AND tenant_id = 't_demo'"#,
         ],
     },
+    Migration {
+        // 通用报名与签到：抽象为「什么事 / 什么时间 / 什么地方 / 参与身份 / 报名截止 /
+        // 展示截止（过期自动隐藏）/ 名额上限 / 候补与自动递补 / 签到核销 / 嵌入文章」。
+        // uq_signup_regs_active_phone 部分唯一索引在库层防止同事项同手机号并发重复报名，
+        // 已取消记录不占唯一键，允许取消后重新报名。
+        version: "0041_signups_checkin",
+        name: "通用报名与签到表（signup_activities + signup_registrations）",
+        lenient: false,
+        sqls: &[
+            "CREATE TABLE IF NOT EXISTS signup_activities (
+                id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL DEFAULT 't_demo',
+                title TEXT NOT NULL,
+                activity_type TEXT NOT NULL DEFAULT 'fahui',
+                summary TEXT NOT NULL DEFAULT '',
+                start_at TEXT NOT NULL DEFAULT '',
+                end_at TEXT NOT NULL DEFAULT '',
+                time_note TEXT NOT NULL DEFAULT '',
+                location TEXT NOT NULL DEFAULT '南岭禅寺',
+                participant_roles_json TEXT NOT NULL DEFAULT '[\"信众\",\"居士\",\"义工\"]',
+                signup_deadline TEXT NOT NULL DEFAULT '',
+                display_until TEXT NOT NULL DEFAULT '',
+                capacity INTEGER NOT NULL DEFAULT 0,
+                waitlist_enabled INTEGER NOT NULL DEFAULT 1,
+                waitlist_capacity INTEGER NOT NULL DEFAULT 0,
+                auto_promote INTEGER NOT NULL DEFAULT 1,
+                article_id TEXT NOT NULL DEFAULT '',
+                embed_position TEXT NOT NULL DEFAULT 'both',
+                status TEXT NOT NULL DEFAULT 'open',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL)",
+            "CREATE INDEX IF NOT EXISTS idx_signup_activities_tenant_status
+                ON signup_activities(tenant_id, status, display_until)",
+            "CREATE INDEX IF NOT EXISTS idx_signup_activities_article
+                ON signup_activities(tenant_id, article_id)",
+            "CREATE TABLE IF NOT EXISTS signup_registrations (
+                id TEXT PRIMARY KEY,
+                tenant_id TEXT NOT NULL DEFAULT 't_demo',
+                activity_id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                role_label TEXT NOT NULL DEFAULT '信众',
+                attendee_count INTEGER NOT NULL DEFAULT 1,
+                note TEXT NOT NULL DEFAULT '',
+                status TEXT NOT NULL DEFAULT 'confirmed',
+                checkin_code TEXT NOT NULL,
+                checked_in_at TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                FOREIGN KEY (activity_id) REFERENCES signup_activities(id) ON DELETE CASCADE)",
+            "CREATE INDEX IF NOT EXISTS idx_signup_regs_activity_status
+                ON signup_registrations(tenant_id, activity_id, status, created_at)",
+            "CREATE INDEX IF NOT EXISTS idx_signup_regs_code
+                ON signup_registrations(tenant_id, activity_id, checkin_code)",
+            "CREATE UNIQUE INDEX IF NOT EXISTS uq_signup_regs_active_phone
+                ON signup_registrations(tenant_id, activity_id, phone)
+                WHERE status <> 'cancelled'",
+        ],
+    },
 ];
 
 /// 迁移执行器：确保 `_migrations` 记录表存在 → 逐版本判重 → 执行 → 记录。

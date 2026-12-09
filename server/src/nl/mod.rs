@@ -18,6 +18,7 @@ pub mod registry;
 pub mod render;
 pub mod schema;
 pub mod schemas;
+pub mod signups;
 pub mod store;
 
 use axum::{
@@ -262,6 +263,21 @@ fn admin_ok(headers: &HeaderMap) -> bool {
         .unwrap_or(false)
 }
 
+/// 后台只读门禁（保护含手机号等个人信息的后台只读接口）：
+/// 放行 X-Admin-Token，或后台角色（owner / editor / viewer）JWT；拒绝未登录与 C 端 member。
+pub(crate) fn viewer_ok(headers: &HeaderMap) -> bool {
+    if admin_ok(headers) {
+        return true;
+    }
+    headers
+        .get(axum::http::header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok())
+        .and_then(|v| v.strip_prefix("Bearer "))
+        .and_then(crate::auth::verify)
+        .map(|c| matches!(c.role.as_str(), "owner" | "editor" | "viewer"))
+        .unwrap_or(false)
+}
+
 pub fn router(db: CmsDb) -> Router {
     Router::new()
         .route("/health", get(health))
@@ -327,6 +343,36 @@ pub fn router(db: CmsDb) -> Router {
         .route("/pipeline/extract", post(pipeline::extract))
         // 端侧统一渲染：按内容绑定的描述版本下发 ui + 归一化数据。
         .route("/render/{kind}/{id}", get(render::render))
+        // 通用报名与签到管理端：静态段前缀必须排在 /{kind} 之前。
+        .route(
+            "/signups",
+            get(signups::admin_list).post(signups::admin_create),
+        )
+        .route(
+            "/signups/registrations/{reg_id}/promote",
+            post(signups::admin_promote),
+        )
+        .route(
+            "/signups/registrations/{reg_id}/cancel",
+            post(signups::admin_cancel),
+        )
+        .route(
+            "/signups/registrations/{reg_id}/restore",
+            post(signups::admin_restore),
+        )
+        .route(
+            "/signups/{id}",
+            put(signups::admin_update).delete(signups::admin_delete),
+        )
+        .route(
+            "/signups/{id}/registrations",
+            get(signups::admin_registrations),
+        )
+        .route("/signups/{id}/checkin", post(signups::admin_checkin))
+        .route(
+            "/signups/{id}/embed-article",
+            post(signups::admin_embed_article),
+        )
         .route("/{kind}", get(list))
         .route(
             "/{kind}/{id}",

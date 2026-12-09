@@ -209,6 +209,22 @@ pub fn build_router(st: AppState) -> Router {
         .route("/api/api-keys/revoke-all", post(api_keys::revoke_all))
         .route("/api/api-keys/{id}/revoke", post(api_keys::revoke))
         .route("/api/api-keys/{id}/rotate", post(api_keys::rotate))
+        // ── 公开报名与签到（H5 / 文章内嵌卡片 / 自助签到）──
+        // 刻意注册在 /api/{table} 通配之前，静态段优先。
+        .route("/api/public/signups", get(nl::signups::public_list))
+        .route("/api/public/signups/{id}", get(nl::signups::public_one))
+        .route(
+            "/api/public/signups/{id}/register",
+            post(nl::signups::public_register),
+        )
+        .route(
+            "/api/public/signups/{id}/checkin",
+            post(nl::signups::public_checkin),
+        )
+        .route(
+            "/api/public/articles/{kind}/{id}/signups",
+            get(nl::signups::public_article_signups),
+        )
         // ── 通用资源网关（白名单表：articles / media_items / category / article_category）──
         .route("/api/{table}", get(resources::list).post(resources::create))
         .route(
