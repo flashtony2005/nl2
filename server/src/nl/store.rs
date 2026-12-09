@@ -1281,6 +1281,7 @@ mod tests {
             attachments: Vec::new(),
             touch_attachments: false,
             relations: Vec::new(),
+            touch_categories: false,
             error: None,
         }
     }
