@@ -411,7 +411,7 @@ mod tests {
                 sort: 2, enabled: true,
             },
         ];
-        let lines = vec!["法会名称：浴佛节法会".to_string(), "四月初八 上午九点".to_string()];
+        let lines = vec!["法会名称：浴佛节法会".to_string(), "价格：120元".to_string()];
         let (c, used) = match_fields(&defs, &lines);
         assert_eq!(c[0]["value"], json!("浴佛节法会"));
         assert!(c[0]["confidence"].as_f64().unwrap() > 0.9);
