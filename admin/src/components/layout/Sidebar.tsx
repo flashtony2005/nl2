@@ -1,0 +1,208 @@
+import { Link, useMatches } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+
+import {
+  PRODUCT_NAV,
+  filterNavByPerm,
+  isSection,
+  type NavLeaf,
+  type NavNode,
+} from '../../config/nav'
+import { usePermission } from '../../hooks/usePermission'
+
+/* ── 图标名 → SVG path(d) 映射 ─────────────────────────
+ * 与 config/nav.ts 的 icon 字段对应，只负责把图标名渲染成 SVG。 */
+const ICON_D: Record<string, string> = {
+  home: 'M3 10.5 12 3l9 7.5V20a2 2 0 0 1-2 2h-4v-7h-6v7H5a2 2 0 0 1-2-2Z',
+  settings:
+    'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z',
+  users: 'M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M22 21v-2a4 4 0 0 0-3-3.87',
+  shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  book: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z M14 2v6h6',
+  page: 'M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z M13 2v7h7 M9 13h6M9 17h6',
+  article: 'M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0V9 M18 14h-8M15 18h-5M10 6h8v4h-8z',
+  tag: 'M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z M7.5 7.5h.01',
+  box: 'M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z M3.3 7 12 12l8.7-5 M12 22V12',
+  image: 'M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z M8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M21 15l-5-5L5 21',
+  sparkles: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z',
+  check: 'M20 6 9 17l-5-5',
+  clock: 'M12 8v4l3 3m6-3a9 9 0 1 1-18 0 9 9 0 0 1 18 0z',
+  form: 'M9 3h6v3H9z M9 12h6M9 16h6 M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z',
+  target: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12z M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
+  workflow: 'M3 3h6v6H3z M15 15h6v6h-6z M9 6h6a3 3 0 0 1 3 3v6 M12 15v3',
+  plug: 'M9 2v6M15 2v6M6 8h12v3a6 6 0 0 1-6 6 6 6 0 0 1-6-6zM12 17v5',
+  // 旧导览：导览地图 / 景点图钉
+  map: 'M9 3 3 5.5v16L9 19l6 2.5 6-2.5v-16L15 5.5 9 3z M9 3v16 M15 5.5v16',
+  pin: 'M12 22s7-6.4 7-12a7 7 0 1 0-14 0c0 5.6 7 12 7 12z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+  chart: 'M3 3v18h18 M7 14l4-4 3 3 5-6',
+  palette: 'M12 3a9 9 0 1 0 0 18 2 2 0 0 0 2-2 2 2 0 0 1 2-2h1a4 4 0 0 0 4-4 9 9 0 0 0-9-8z M7.5 10.5h.01 M12 7.5h.01 M16.5 10.5h.01',
+  // 模板管理（/templates）
+  layers: 'M12 2 2 7l10 5 10-5z M2 17l10 5 10-5 M2 12l10 5 10-5',
+  // 重定向（/content/redirects）
+  route: 'M6 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M18 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M12 8H9a3 3 0 0 0-3 3v2 M9 16h3a3 3 0 0 0 3-3V8',
+  link: 'M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71',
+}
+const DEFAULT_D = 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z'
+
+function iconD(name?: string): string {
+  return (name && ICON_D[name]) || DEFAULT_D
+}
+
+function NavIcon({ d, size = 20 }: { d: string; size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  )
+}
+
+interface SidebarProps {
+  collapsed: boolean
+  className?: string
+  onToggle?: () => void
+}
+
+export function Sidebar({ collapsed, className = '', onToggle }: SidebarProps) {
+  const matches = useMatches()
+  const currentPath = matches[matches.length - 1]?.pathname ?? '/'
+  const { has } = usePermission()
+  const navItems = filterNavByPerm(PRODUCT_NAV, has)
+
+  // 导航角标：原先轮询 /api/approvals 给「AI 待办审批」用；
+  // 2026-11-06 起 AI 模块已下线（P4.0），不再请求该接口。
+  const badges: Record<string, number> = {}
+
+  const renderNode = (item: NavNode) =>
+    isSection(item) ? (
+      <NavGroup key={item.key} section={item} currentPath={currentPath} collapsed={collapsed} badges={badges} />
+    ) : (
+      <NavItemComp key={item.key} item={item} currentPath={currentPath} collapsed={collapsed} badges={badges} />
+    )
+
+  return (
+    <aside className={`award-sidebar h-screen z-20 sticky top-0 ${className}`}>
+      <div className="award-sidebar-inner flex flex-col h-full overflow-y-auto bg-background border-r border-divider md:w-full">
+        {/* Brand */}
+        <div className="award-brand">
+          <div className="award-brand-mark">南</div>
+          {!collapsed && (
+            <div className="award-brand-txt">
+              <span className="award-brand-name">南岭禅寺</span>
+              <span className="award-brand-sub">内容后台</span>
+            </div>
+          )}
+        </div>
+
+        {/* 导航：前端持有产品 IA（config/nav.ts），不依赖后端菜单接口 */}
+        <nav className="flex flex-col gap-5 mt-2 px-2 flex-1 overflow-y-auto sidebar-scroll">
+          {navItems.map(renderNode)}
+        </nav>
+
+        {/* Footer */}
+        <div className="award-sidebar-foot flex items-center justify-between gap-2 border-t border-divider">
+          {!collapsed && <span className="award-sidebar-version">Workspace · v0.1</span>}
+          {onToggle && (
+            <button
+              type="button"
+              onClick={onToggle}
+              aria-label="切换侧边栏"
+              className="ml-auto inline-flex items-center justify-center w-8 h-8 rounded-lg text-default-500 hover:bg-default-100 dark:hover:bg-default-100/10 transition-colors"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={collapsed ? 'rotate-180' : ''}>
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
+    </aside>
+  )
+}
+
+/* ── 导航分组 ─────────────────────────────────────── */
+function NavGroup({
+  section,
+  currentPath,
+  collapsed,
+  badges,
+}: {
+  section: { key: string; label: string; children: NavLeaf[] }
+  currentPath: string
+  collapsed: boolean
+  badges: Record<string, number>
+}) {
+  const { t } = useTranslation()
+  const sectionTitle = t(`nav.${section.key}`, section.label)
+  if (collapsed) {
+    return (
+      <>
+        {section.children.map((child) => (
+          <NavItemComp key={child.key} item={child} currentPath={currentPath} collapsed={collapsed} badges={badges} />
+        ))}
+      </>
+    )
+  }
+  return (
+    <div className="award-group">
+      <div className="award-group-label">{sectionTitle}</div>
+      {section.children.map((child) => (
+        <NavItemComp key={child.key} item={child} currentPath={currentPath} collapsed={collapsed} badges={badges} />
+      ))}
+    </div>
+  )
+}
+
+/* ── 导航项（Linear 风格：柔和底色 + 左侧指示条，不用重渐变） ── */
+function NavItemComp({
+  item,
+  currentPath,
+  collapsed,
+  badges,
+}: {
+  item: NavLeaf
+  currentPath: string
+  collapsed: boolean
+  badges: Record<string, number>
+}) {
+  const { t } = useTranslation()
+  const itemTitle = t(`nav.${item.key}`, item.label)
+  const isActive = currentPath === item.path
+  const badge = badges[item.path] ?? 0
+
+  return (
+    <Link to={item.path} className="award-nav-link block">
+      <div
+        aria-current={isActive ? 'page' : undefined}
+        className={`award-nav-item relative flex gap-2 w-full min-h-[38px] h-full items-center cursor-pointer${isActive ? ' is-active' : ''}`}
+      >
+        <span className="award-nav-icon flex-shrink-0">
+          <NavIcon d={iconD(item.icon)} size={18} />
+        </span>
+        {!collapsed && <span className="award-nav-text">{itemTitle}</span>}
+        {!collapsed && !!badge && badge > 0 && (
+          <span className="award-nav-badge ml-auto">
+            {badge}
+          </span>
+        )}
+      </div>
+    </Link>
+  )
+}
+
+/* ── 滚动条样式 ──────────────────────────────────── */
+if (typeof document !== 'undefined') {
+  const id = '__sidebar_scrollbar'
+  if (!document.getElementById(id)) {
+    const el = document.createElement('style')
+    el.id = id
+    el.textContent = [
+      '.sidebar-scroll { scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.5) transparent; }',
+      '.sidebar-scroll::-webkit-scrollbar { width: 4px; }',
+      '.sidebar-scroll::-webkit-scrollbar-track { background: transparent; }',
+      '.sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.5); border-radius: 4px; }',
+      '.sidebar-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.8); }',
+    ].join('\n')
+    document.head.appendChild(el)
+  }
+}

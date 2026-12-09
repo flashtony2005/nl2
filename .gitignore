@@ -1,0 +1,39 @@
+# ===== dependencies =====
+node_modules/
+.pnpm-store/
+
+# ===== build artifacts =====
+dist/
+webdist/
+h5dist/
+target/
+tgt_build4/
+.shots/
+.tanstack/
+.tsb/
+*.tsbuildinfo
+
+# ===== runtime data / databases =====
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+logs/
+uploads/
+data/
+turso_mode.flag
+
+# ===== secrets =====
+.env
+.env.local
+.env.*.local
+
+# ===== backups / logs / caches =====
+*.bak
+*.log
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

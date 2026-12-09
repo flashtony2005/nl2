@@ -1,0 +1,51 @@
+{
+  "active": "web",
+  "items": [
+    {
+      "slug": "web",
+      "name": "公开站点（当前）",
+      "kind": "app",
+      "port": "5199",
+      "note": "数据驱动首页；构建产物部署到 templates/web/ 由后端同源伺服。排版由 site_settings.home_preset 决定，配色由 home_theme 决定",
+      "created_at": "2026-08-31T09:19:10.699Z",
+      "presets": [
+        "classic",
+        "editorial",
+        "gallery",
+        "sidebar",
+        "minimal",
+        "scenic",
+        "fastshot",
+        "cyber",
+        "business"
+      ]
+    },
+    {
+      "slug": "fastshot",
+      "name": "Fastshot 风格（历史）",
+      "kind": "app",
+      "port": "5199",
+      "note": "历史清单条目，目录已不存在。2026-11-09 起 Fastshot 是整站方案 preset=fastshot + theme=fastshot，请在「站点外观 → 整站方案」切换",
+      "created_at": "2026-08-31T09:19:10.699Z",
+      "presets": []
+    },
+    {
+      "slug": "neon",
+      "name": "霓虹赛博风（旧单文件演示页）",
+      "kind": "upload",
+      "port": "5199",
+      "note": "旧「可可鸭」单文件演示页，仅供 /t/neon 预览，不参与 /web；与整站方案「深空科技」无关。深空科技请在「站点外观 → 整站方案」切换",
+      "created_at": "2026-09-01T03:08:00.318Z",
+      "presets": []
+    },
+    {
+      "slug": "member",
+      "name": "会员中心（历史预览）",
+      "kind": "upload",
+      "port": "",
+      "note": "会员中心页，仅供 /t/member 预览，不参与 /web",
+      "created_at": "2026-09-04T04:05:00.000Z",
+      "presets": []
+    }
+  ]
+}

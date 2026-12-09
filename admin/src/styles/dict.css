@@ -1,0 +1,102 @@
+/* ==========================================================================
+   数据字典 · 目录树 + 目录说明（Dict）
+   --------------------------------------------------------------------------
+   沿用 Atelier「纸本档案」令牌：暖纸面、发丝线、衬线小标题、等宽编号。
+   左侧目录按分组竖排，右侧显示「这目录干嘛用 + 被哪些字段引用」再列表条目。
+   类名统一 dict- 前缀，避免与 at-* / ce-* 冲突。
+   ========================================================================== */
+
+.dict-rail {
+  flex: 0 0 auto; width: 196px;
+  border-right: 1px solid var(--rule);
+  padding: 2px 12px 8px 0;
+}
+.dict-rail-group + .dict-rail-group { margin-top: 12px; }
+.dict-rail-head {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .12em;
+  color: var(--ink-4); padding: 0 6px 5px; text-transform: uppercase;
+}
+.dict-rail-btn {
+  width: 100%; display: flex; align-items: baseline; gap: 8px;
+  padding: 6px 8px 6px 9px; border: 0; border-left: 2px solid transparent;
+  background: transparent; cursor: pointer; text-align: left;
+  font-family: var(--sans); font-size: 12.5px; color: var(--ink-3);
+  transition: color .16s, background .16s, border-color .16s;
+}
+.dict-rail-btn:hover { color: var(--ink); background: var(--paper-3); }
+.dict-rail-btn.is-on {
+  color: var(--ink); font-weight: 600;
+  border-left-color: var(--accent); background: var(--paper-2);
+}
+.dict-rail-name {
+  flex: 1 1 auto; min-width: 0;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.dict-rail-n {
+  flex: 0 0 auto; display: inline-flex; align-items: center; gap: 4px;
+  font-family: var(--mono); font-size: 10.5px; color: var(--ink-4);
+}
+.dict-rail-dead {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--gold); opacity: .8;
+}
+
+/* ── 目录说明卡 ─────────────────────────────────────── */
+.dict-meta {
+  position: relative;
+  padding: 10px 13px 11px 14px;
+  margin-bottom: 11px;
+  background: var(--paper-2);
+  border: 1px solid var(--rule-2);
+  box-shadow: 0 6px 16px -14px rgba(20, 32, 26, .5);
+}
+.dict-meta::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px;
+  width: 2px; background: var(--accent);
+}
+.dict-meta-title {
+  display: flex; align-items: baseline; gap: 8px;
+  font-family: var(--serif); font-size: 14px; font-weight: 600; color: var(--ink);
+  letter-spacing: .02em;
+}
+.dict-meta-code {
+  font-family: var(--mono); font-size: 10.5px; color: var(--ink-4);
+  border: 1px solid var(--rule-2); padding: 0 5px; font-weight: 400;
+}
+.dict-meta-desc {
+  margin: 6px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--ink-3);
+}
+.dict-meta-refs {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px;
+  margin-top: 8px;
+}
+.dict-meta-label {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .1em;
+  color: var(--ink-4); margin-right: 2px;
+}
+.dict-ref {
+  font-family: var(--mono); font-size: 10.5px; color: var(--ink-2);
+  border: 1px solid var(--rule); background: var(--paper);
+  padding: 1px 6px;
+}
+.dict-ref i { color: var(--ink-4); font-style: normal; margin: 0 1px; }
+.dict-dead-tip { font-size: 11px; color: var(--gold); }
+
+/* ── 窄屏：目录树转横向 chip ─────────────────────────── */
+@media (max-width: 860px) {
+  .dict-page-stack { flex-direction: column; }
+  .dict-rail {
+    width: 100%; border-right: 0; border-bottom: 1px solid var(--rule);
+    padding: 0 0 8px;
+    display: flex; gap: 14px; overflow-x: auto;
+  }
+  .dict-rail-group { display: flex; align-items: center; gap: 6px; }
+  .dict-rail-group + .dict-rail-group { margin-top: 0; }
+  .dict-rail-head { padding: 0; white-space: nowrap; }
+  .dict-rail-btn {
+    width: auto; white-space: nowrap; border-left: 0; border-bottom: 2px solid transparent;
+    padding: 5px 8px;
+  }
+  .dict-rail-btn.is-on { border-left-color: transparent; border-bottom-color: var(--accent); }
+  .dict-rail-dead { display: none; }
+}
