@@ -13,9 +13,12 @@ import {
   SettingsIcon, UserIcon, LogOutIcon,
 } from '../icons'
 
-interface HeaderProps { onToggleSidebar: () => void }
+interface HeaderProps {
+  onToggleSidebar: () => void
+  onOpenCommandPalette?: () => void
+}
 
-export function Header({ onToggleSidebar }: HeaderProps) {
+export function Header({ onToggleSidebar, onOpenCommandPalette }: HeaderProps) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const matches = useMatches()
@@ -89,6 +92,17 @@ export function Header({ onToggleSidebar }: HeaderProps) {
 
         {/* 右侧 */}
         <div className="dash-header-right">
+          {onOpenCommandPalette && (
+            <button
+              type="button"
+              onClick={onOpenCommandPalette}
+              aria-label="打开指令面板 (⌘K)"
+              className="hidden sm:inline-flex items-center gap-2 rounded-[3px] border border-[#DCD3C1] bg-[#F7F3EA] px-2.5 py-1 text-[12px] text-[#3C4A41] hover:border-[#1C3A2C] hover:text-[#14201A] transition-colors whitespace-nowrap shrink-0 mr-1"
+            >
+              <span>快速指令</span>
+              <kbd className="font-mono text-[10.5px] text-[#6E7A72]">⌘K</kbd>
+            </button>
+          )}
           <Tooltip><Tooltip.Trigger>
             <button className="dash-ibtn" onClick={toggleFullscreen}><MaximizeIcon size={15} /></button>
           </Tooltip.Trigger><Tooltip.Content>{fullscreen ? t('header.exitFullscreen') : t('header.fullscreen')}</Tooltip.Content></Tooltip>

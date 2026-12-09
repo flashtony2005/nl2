@@ -1,0 +1,21 @@
+{
+  "name": "nl2-admin-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "build": "npm --prefix admin run build",
+    "start": "node server.ts",
+    "lint": "npm --prefix admin run lint",
+    "postinstall": "npm --prefix admin install --legacy-peer-deps"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "tsx": "^4.19.4"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.2",
+    "@types/node": "^22.15.0"
+  }
+}

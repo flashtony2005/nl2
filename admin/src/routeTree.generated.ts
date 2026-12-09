@@ -9,42 +9,28 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SettingsRouteImport } from './routes/settings'
-import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as HomeRouteImport } from './routes/home'
-import { Route as ChangePasswordRouteImport } from './routes/change-password'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as TeamUsersRouteImport } from './routes/team/users'
-import { Route as TeamRolesRouteImport } from './routes/team/roles'
-import { Route as TeamAuditRouteImport } from './routes/team/audit'
-import { Route as NlSimulatorRouteImport } from './routes/nl/simulator'
-import { Route as NlSchemasRouteImport } from './routes/nl/schemas'
-import { Route as NlPipelineRouteImport } from './routes/nl/pipeline'
-import { Route as NlOverviewRouteImport } from './routes/nl/overview'
-import { Route as NlFieldsRouteImport } from './routes/nl/fields'
-import { Route as NlDictRouteImport } from './routes/nl/dict'
-import { Route as NlContentRouteImport } from './routes/nl/content'
+import { Route as ChangePasswordRouteImport } from './routes/change-password'
+import { Route as HomeRouteImport } from './routes/home'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as NlCategoriesRouteImport } from './routes/nl/categories'
+import { Route as NlContentRouteImport } from './routes/nl/content'
+import { Route as NlDictRouteImport } from './routes/nl/dict'
+import { Route as NlFieldsRouteImport } from './routes/nl/fields'
+import { Route as NlOverviewRouteImport } from './routes/nl/overview'
+import { Route as NlPipelineRouteImport } from './routes/nl/pipeline'
+import { Route as NlSchemasRouteImport } from './routes/nl/schemas'
+import { Route as NlSignupsRouteImport } from './routes/nl/signups'
+import { Route as NlSimulatorRouteImport } from './routes/nl/simulator'
+import { Route as TeamAuditRouteImport } from './routes/team/audit'
+import { Route as TeamRolesRouteImport } from './routes/team/roles'
+import { Route as TeamUsersRouteImport } from './routes/team/users'
 
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProfileRoute = ProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HomeRoute = HomeRouteImport.update({
-  id: '/home',
-  path: '/home',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ChangePasswordRoute = ChangePasswordRouteImport.update({
@@ -52,54 +38,29 @@ const ChangePasswordRoute = ChangePasswordRouteImport.update({
   path: '/change-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const HomeRoute = HomeRouteImport.update({
+  id: '/home',
+  path: '/home',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeamUsersRoute = TeamUsersRouteImport.update({
-  id: '/team/users',
-  path: '/team/users',
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeamRolesRoute = TeamRolesRouteImport.update({
-  id: '/team/roles',
-  path: '/team/roles',
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
-const TeamAuditRoute = TeamAuditRouteImport.update({
-  id: '/team/audit',
-  path: '/team/audit',
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NlSimulatorRoute = NlSimulatorRouteImport.update({
-  id: '/nl/simulator',
-  path: '/nl/simulator',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NlSchemasRoute = NlSchemasRouteImport.update({
-  id: '/nl/schemas',
-  path: '/nl/schemas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NlPipelineRoute = NlPipelineRouteImport.update({
-  id: '/nl/pipeline',
-  path: '/nl/pipeline',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NlOverviewRoute = NlOverviewRouteImport.update({
-  id: '/nl/overview',
-  path: '/nl/overview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NlFieldsRoute = NlFieldsRouteImport.update({
-  id: '/nl/fields',
-  path: '/nl/fields',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NlDictRoute = NlDictRouteImport.update({
-  id: '/nl/dict',
-  path: '/nl/dict',
+const NlCategoriesRoute = NlCategoriesRouteImport.update({
+  id: '/nl/categories',
+  path: '/nl/categories',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NlContentRoute = NlContentRouteImport.update({
@@ -107,9 +68,54 @@ const NlContentRoute = NlContentRouteImport.update({
   path: '/nl/content',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NlCategoriesRoute = NlCategoriesRouteImport.update({
-  id: '/nl/categories',
-  path: '/nl/categories',
+const NlDictRoute = NlDictRouteImport.update({
+  id: '/nl/dict',
+  path: '/nl/dict',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlFieldsRoute = NlFieldsRouteImport.update({
+  id: '/nl/fields',
+  path: '/nl/fields',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlOverviewRoute = NlOverviewRouteImport.update({
+  id: '/nl/overview',
+  path: '/nl/overview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlPipelineRoute = NlPipelineRouteImport.update({
+  id: '/nl/pipeline',
+  path: '/nl/pipeline',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlSchemasRoute = NlSchemasRouteImport.update({
+  id: '/nl/schemas',
+  path: '/nl/schemas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlSignupsRoute = NlSignupsRouteImport.update({
+  id: '/nl/signups',
+  path: '/nl/signups',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NlSimulatorRoute = NlSimulatorRouteImport.update({
+  id: '/nl/simulator',
+  path: '/nl/simulator',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamAuditRoute = TeamAuditRouteImport.update({
+  id: '/team/audit',
+  path: '/team/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamRolesRoute = TeamRolesRouteImport.update({
+  id: '/team/roles',
+  path: '/team/roles',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TeamUsersRoute = TeamUsersRouteImport.update({
+  id: '/team/users',
+  path: '/team/users',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -127,6 +133,7 @@ export interface FileRoutesByFullPath {
   '/nl/overview': typeof NlOverviewRoute
   '/nl/pipeline': typeof NlPipelineRoute
   '/nl/schemas': typeof NlSchemasRoute
+  '/nl/signups': typeof NlSignupsRoute
   '/nl/simulator': typeof NlSimulatorRoute
   '/team/audit': typeof TeamAuditRoute
   '/team/roles': typeof TeamRolesRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/nl/overview': typeof NlOverviewRoute
   '/nl/pipeline': typeof NlPipelineRoute
   '/nl/schemas': typeof NlSchemasRoute
+  '/nl/signups': typeof NlSignupsRoute
   '/nl/simulator': typeof NlSimulatorRoute
   '/team/audit': typeof TeamAuditRoute
   '/team/roles': typeof TeamRolesRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/nl/overview': typeof NlOverviewRoute
   '/nl/pipeline': typeof NlPipelineRoute
   '/nl/schemas': typeof NlSchemasRoute
+  '/nl/signups': typeof NlSignupsRoute
   '/nl/simulator': typeof NlSimulatorRoute
   '/team/audit': typeof TeamAuditRoute
   '/team/roles': typeof TeamRolesRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/nl/overview'
     | '/nl/pipeline'
     | '/nl/schemas'
+    | '/nl/signups'
     | '/nl/simulator'
     | '/team/audit'
     | '/team/roles'
@@ -206,6 +216,7 @@ export interface FileRouteTypes {
     | '/nl/overview'
     | '/nl/pipeline'
     | '/nl/schemas'
+    | '/nl/signups'
     | '/nl/simulator'
     | '/team/audit'
     | '/team/roles'
@@ -225,6 +236,7 @@ export interface FileRouteTypes {
     | '/nl/overview'
     | '/nl/pipeline'
     | '/nl/schemas'
+    | '/nl/signups'
     | '/nl/simulator'
     | '/team/audit'
     | '/team/roles'
@@ -245,6 +257,7 @@ export interface RootRouteChildren {
   NlOverviewRoute: typeof NlOverviewRoute
   NlPipelineRoute: typeof NlPipelineRoute
   NlSchemasRoute: typeof NlSchemasRoute
+  NlSignupsRoute: typeof NlSignupsRoute
   NlSimulatorRoute: typeof NlSimulatorRoute
   TeamAuditRoute: typeof TeamAuditRoute
   TeamRolesRoute: typeof TeamRolesRoute
@@ -253,32 +266,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/profile': {
-      id: '/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/home': {
-      id: '/home'
-      path: '/home'
-      fullPath: '/home'
-      preLoaderRoute: typeof HomeRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/change-password': {
@@ -288,74 +280,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ChangePasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/home': {
+      id: '/home'
+      path: '/home'
+      fullPath: '/home'
+      preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/team/users': {
-      id: '/team/users'
-      path: '/team/users'
-      fullPath: '/team/users'
-      preLoaderRoute: typeof TeamUsersRouteImport
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/team/roles': {
-      id: '/team/roles'
-      path: '/team/roles'
-      fullPath: '/team/roles'
-      preLoaderRoute: typeof TeamRolesRouteImport
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/team/audit': {
-      id: '/team/audit'
-      path: '/team/audit'
-      fullPath: '/team/audit'
-      preLoaderRoute: typeof TeamAuditRouteImport
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/nl/simulator': {
-      id: '/nl/simulator'
-      path: '/nl/simulator'
-      fullPath: '/nl/simulator'
-      preLoaderRoute: typeof NlSimulatorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nl/schemas': {
-      id: '/nl/schemas'
-      path: '/nl/schemas'
-      fullPath: '/nl/schemas'
-      preLoaderRoute: typeof NlSchemasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nl/pipeline': {
-      id: '/nl/pipeline'
-      path: '/nl/pipeline'
-      fullPath: '/nl/pipeline'
-      preLoaderRoute: typeof NlPipelineRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nl/overview': {
-      id: '/nl/overview'
-      path: '/nl/overview'
-      fullPath: '/nl/overview'
-      preLoaderRoute: typeof NlOverviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nl/fields': {
-      id: '/nl/fields'
-      path: '/nl/fields'
-      fullPath: '/nl/fields'
-      preLoaderRoute: typeof NlFieldsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/nl/dict': {
-      id: '/nl/dict'
-      path: '/nl/dict'
-      fullPath: '/nl/dict'
-      preLoaderRoute: typeof NlDictRouteImport
+    '/nl/categories': {
+      id: '/nl/categories'
+      path: '/nl/categories'
+      fullPath: '/nl/categories'
+      preLoaderRoute: typeof NlCategoriesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/nl/content': {
@@ -365,11 +322,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NlContentRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/nl/categories': {
-      id: '/nl/categories'
-      path: '/nl/categories'
-      fullPath: '/nl/categories'
-      preLoaderRoute: typeof NlCategoriesRouteImport
+    '/nl/dict': {
+      id: '/nl/dict'
+      path: '/nl/dict'
+      fullPath: '/nl/dict'
+      preLoaderRoute: typeof NlDictRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/fields': {
+      id: '/nl/fields'
+      path: '/nl/fields'
+      fullPath: '/nl/fields'
+      preLoaderRoute: typeof NlFieldsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/overview': {
+      id: '/nl/overview'
+      path: '/nl/overview'
+      fullPath: '/nl/overview'
+      preLoaderRoute: typeof NlOverviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/pipeline': {
+      id: '/nl/pipeline'
+      path: '/nl/pipeline'
+      fullPath: '/nl/pipeline'
+      preLoaderRoute: typeof NlPipelineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/schemas': {
+      id: '/nl/schemas'
+      path: '/nl/schemas'
+      fullPath: '/nl/schemas'
+      preLoaderRoute: typeof NlSchemasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/signups': {
+      id: '/nl/signups'
+      path: '/nl/signups'
+      fullPath: '/nl/signups'
+      preLoaderRoute: typeof NlSignupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/nl/simulator': {
+      id: '/nl/simulator'
+      path: '/nl/simulator'
+      fullPath: '/nl/simulator'
+      preLoaderRoute: typeof NlSimulatorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team/audit': {
+      id: '/team/audit'
+      path: '/team/audit'
+      fullPath: '/team/audit'
+      preLoaderRoute: typeof TeamAuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team/roles': {
+      id: '/team/roles'
+      path: '/team/roles'
+      fullPath: '/team/roles'
+      preLoaderRoute: typeof TeamRolesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/team/users': {
+      id: '/team/users'
+      path: '/team/users'
+      fullPath: '/team/users'
+      preLoaderRoute: typeof TeamUsersRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -389,6 +409,7 @@ const rootRouteChildren: RootRouteChildren = {
   NlOverviewRoute: NlOverviewRoute,
   NlPipelineRoute: NlPipelineRoute,
   NlSchemasRoute: NlSchemasRoute,
+  NlSignupsRoute: NlSignupsRoute,
   NlSimulatorRoute: NlSimulatorRoute,
   TeamAuditRoute: TeamAuditRoute,
   TeamRolesRoute: TeamRolesRoute,

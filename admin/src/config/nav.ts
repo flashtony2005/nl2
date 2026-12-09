@@ -56,6 +56,13 @@ export const PRODUCT_NAV: NavNode[] = [
     desc: '11 个业务域共用一张内容表',
   },
   {
+    key: 'signups',
+    label: '报名与签到',
+    path: '/nl/signups',
+    icon: 'form',
+    desc: '法会、共修与各类事务报名、候补、核销与文章内嵌',
+  },
+  {
     key: 'pipeline',
     label: '发布流水线',
     path: '/nl/pipeline',

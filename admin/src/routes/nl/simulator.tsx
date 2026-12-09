@@ -1,23 +1,18 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Button } from '@heroui/react'
 
 import { uploadFile } from '../../api/cms'
 import { getArticle, saveArticle, type Article } from '../../api/nl'
 import { CmsPageHeader } from '../../components/cms/CmsPageHeader'
+import { INTENT_EVENT } from '../../components/ui/CommandPalette'
+import { useUndoToast } from '../../store/undo'
 
 /**
- * 可视化模拟器：iframe 套 /H5/?edit=1，点选页面元素 → 右侧属性面板 → 回写 cms.db。
- *
- * 协议：H5 edit.js 通过 postMessage 发 { source:'nl-h5-edit', type:'select',
- * kind, id, field, label, route }；本页收到后 getArticle 拉全量，改单字段再
- * saveArticle 整对象回写（避免丢 ext / category / 关联），成功后通知 iframe reload。
- *
- * 字段类型：cover/gallery/video/poster 视作媒体（走后台上传），其余视作文本/富文本。
- *
- * 2026-12-08 H5 重写后：路由换成 首页 / 法讯 / 法会列表 / 殿堂 / 客堂；
- * 旧的「轮播批量上传」与「跳转 URL」面板已移除 —— 它们绑在已下线的 slotType/link
- * 字段上（home_slot 现在只有 homeSlot 一个字段，且写接口不落该列）。
+ * 可视化模拟器（H5 实时预览与可视化编辑）：
+ * - 左侧手机/平板/桌面视口内实时运行南岭禅寺 H5 微官网（/H5/?edit=1），
+ *   可直接体验法讯文章内嵌报名、候补排队、自助核销签到及过期自动隐藏；
+ * - 点选 H5 里的橙色虚线框元素 → 右侧属性面板立即展开字段编辑 → ⌘S 保存并刷新预览，
+ *   并支持 6 秒内一键「撤销修改 (⌘Z)」回滚到上一个版本。
  */
 export const Route = createFileRoute('/nl/simulator')({ component: SimulatorPage })
 
@@ -44,15 +39,15 @@ const MEDIA_FIELDS = new Set([
 const ROUTES = [
   { hash: '#/home', label: '首页' },
   { hash: '#/news', label: '法讯' },
-  { hash: '#/list/nl_event', label: '法会列表' },
+  { hash: '#/list/nl_event', label: '法会与报名' },
   { hash: '#/hall', label: '殿堂' },
-  { hash: '#/me', label: '客堂' },
+  { hash: '#/me', label: '客堂签到' },
 ] as const
 
 const DEVICES = [
-  { key: 'phone', label: '手机', width: 390, height: 780 },
-  { key: 'tablet', label: '平板', width: 768, height: 900 },
-  { key: 'desktop', label: '桌面', width: 1180, height: 900 },
+  { key: 'phone', label: '手机', shortcut: '1', width: 390, height: 780 },
+  { key: 'tablet', label: '平板', shortcut: '2', width: 768, height: 860 },
+  { key: 'desktop', label: '桌面', shortcut: '3', width: 1080, height: 860 },
 ] as const
 
 type DeviceKey = (typeof DEVICES)[number]['key']
@@ -62,40 +57,76 @@ function isMediaField(field: string) {
   return /image|img|pic|photo|thumb|封面|图片/i.test(field)
 }
 
+function buildSavePayload(article: Article, field: string, value: string): Record<string, unknown> {
+  const payload = { ...(article as unknown as Record<string, unknown>) }
+  delete payload._articleId
+  delete payload.id
+  delete payload.ext
+  delete payload.categories
+  delete payload.relations
+  payload[field] = value
+  return payload
+}
+
 function SimulatorPage() {
+  const navigate = useNavigate()
+  const pushToast = useUndoToast((s) => s.push)
   const frameRef = useRef<HTMLIFrameElement>(null)
   const [device, setDevice] = useState<DeviceKey>('phone')
   const [route, setRoute] = useState<string>('#/home')
   const [selection, setSelection] = useState<Selection | null>(null)
   const [article, setArticle] = useState<Article | null>(null)
+  const [originalValue, setOriginalValue] = useState('')
   const [draft, setDraft] = useState('')
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [msg, setMsg] = useState('')
+  const [errorMsg, setErrorMsg] = useState('')
   const [ready, setReady] = useState(false)
 
   const activeDevice = DEVICES.find((d) => d.key === device) ?? DEVICES[0]
-
   const iframeSrc = `${H5_BASE}?edit=1`
 
   const postToFrame = useCallback((data: Record<string, unknown>) => {
     frameRef.current?.contentWindow?.postMessage({ source: 'nl-simulator', ...data }, '*')
   }, [])
 
-  const navigateRoute = useCallback((hash: string) => {
-    setRoute(hash)
+  const navigateRoute = useCallback(
+    (hash: string) => {
+      setRoute(hash)
+      setSelection(null)
+      postToFrame({ type: 'route', route: hash })
+    },
+    [postToFrame],
+  )
+
+  const clearSelection = useCallback(() => {
     setSelection(null)
-    postToFrame({ type: 'route', route: hash })
+    setArticle(null)
+    setErrorMsg('')
+    postToFrame({ type: 'clear' })
   }, [postToFrame])
 
-  // 收到 H5 的编辑事件
+  // 监听全局指令面板（⌘K）上下文指令
+  useEffect(() => {
+    const onIntent = (e: Event) => {
+      const { intent, payload } = (e as CustomEvent<{ intent: string; payload?: Record<string, unknown> }>).detail || {}
+      if (intent === 'sim:device' && typeof payload?.device === 'string') {
+        setDevice(payload.device as DeviceKey)
+      } else if (intent === 'sim:route' && typeof payload?.route === 'string') {
+        navigateRoute(payload.route)
+      }
+    }
+    window.addEventListener(INTENT_EVENT, onIntent)
+    return () => window.removeEventListener(INTENT_EVENT, onIntent)
+  }, [navigateRoute])
+
+  // 收到 H5 的 postMessage 事件
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       const d = e.data
       if (!d || d.source !== MSG) return
       if (d.type === 'ready') {
         setReady(true)
-        // iframe 首次加载后同步当前路由
         postToFrame({ type: 'route', route })
         return
       }
@@ -109,18 +140,21 @@ function SimulatorPage() {
       }
       if (!sel.kind || !sel.id || !sel.field) return
       setSelection(sel)
-      setMsg('')
+      setErrorMsg('')
       setArticle(null)
       setDraft('')
+      setOriginalValue('')
       setLoading(true)
       getArticle(sel.kind, sel.id)
         .then((a) => {
           setArticle(a)
           const raw = (a as unknown as Record<string, unknown>)[sel.field]
-          setDraft(raw == null ? '' : typeof raw === 'string' ? raw : JSON.stringify(raw))
+          const strVal = raw == null ? '' : typeof raw === 'string' ? raw : JSON.stringify(raw)
+          setDraft(strVal)
+          setOriginalValue(strVal)
         })
         .catch((err: unknown) => {
-          setMsg(`读取详情失败：${err instanceof Error ? err.message : String(err)}`)
+          setErrorMsg(`读取详情失败：${err instanceof Error ? err.message : String(err)}`)
         })
         .finally(() => setLoading(false))
     }
@@ -130,201 +164,306 @@ function SimulatorPage() {
 
   const save = useCallback(async () => {
     if (!selection || !article) return
-    setSaving(true)
-    setMsg('')
-    try {
-      // 整对象回写，只改当前字段；剔除只读/派生键，交由后端重新归位。
-      const payload = { ...(article as unknown as Record<string, unknown>) }
-      delete payload._articleId
-      delete payload.id
-      delete payload.ext
-      delete payload.categories
-      delete payload.relations
-      payload[selection.field] = draft
-      await saveArticle(selection.kind, selection.id, payload)
-      setMsg('已保存，正在刷新预览…')
-      postToFrame({ type: 'reload' })
-    } catch (err) {
-      setMsg(`保存失败：${err instanceof Error ? err.message : String(err)}`)
-    } finally {
-      setSaving(false)
-    }
-  }, [selection, article, draft, postToFrame])
+    const prevValue = originalValue
+    const nextValue = draft
+    const snapSelection = selection
+    const snapArticle = article
 
-  const onUpload = useCallback(async (files: FileList | null) => {
-    if (!files || !files.length || !selection) return
     setSaving(true)
-    setMsg('')
+    setErrorMsg('')
     try {
-      const urls: string[] = []
-      for (const f of Array.from(files)) {
-        const up = await uploadFile(f)
-        urls.push(up.url)
-      }
-      // 图片字段单值替换；gallery 走多选，存成 JSON 字符串供后端解析
-      if (selection.field === 'gallery') setDraft(JSON.stringify(urls))
-      else setDraft(urls[0] || '')
-      setMsg('已上传，点「保存」写入数据库')
+      await saveArticle(snapSelection.kind, snapSelection.id, buildSavePayload(snapArticle, snapSelection.field, nextValue))
+      setOriginalValue(nextValue)
+      setArticle({ ...snapArticle, [snapSelection.field]: nextValue } as Article)
+      postToFrame({ type: 'reload' })
+
+      pushToast({
+        tone: 'success',
+        message: `已保存 H5 字段「${snapSelection.label || snapSelection.field}」`,
+        detail: 'H5 预览已实时刷新，6 秒内可按 ⌘Z 撤销本次修改',
+        onUndo: async () => {
+          await saveArticle(
+            snapSelection.kind,
+            snapSelection.id,
+            buildSavePayload(snapArticle, snapSelection.field, prevValue),
+          )
+          setDraft(prevValue)
+          setOriginalValue(prevValue)
+          postToFrame({ type: 'reload' })
+        },
+      })
     } catch (err) {
-      setMsg(`上传失败：${err instanceof Error ? err.message : String(err)}`)
+      setErrorMsg(`保存失败：${err instanceof Error ? err.message : String(err)}`)
     } finally {
       setSaving(false)
     }
-  }, [selection])
+  }, [selection, article, originalValue, draft, postToFrame, pushToast])
+
+  // 键盘优先：1/2/3 切换设备 · ⌘S 保存 · Esc 取消选中
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's' && selection && article) {
+        e.preventDefault()
+        void save()
+        return
+      }
+      if (e.key === 'Escape' && selection) {
+        e.preventDefault()
+        clearSelection()
+        return
+      }
+      const target = e.target as HTMLElement | null
+      const inInput =
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      if (inInput || e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === '1') setDevice('phone')
+      else if (e.key === '2') setDevice('tablet')
+      else if (e.key === '3') setDevice('desktop')
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [selection, article, save, clearSelection])
+
+  const onUpload = useCallback(
+    async (files: FileList | null) => {
+      if (!files || !files.length || !selection) return
+      setSaving(true)
+      setErrorMsg('')
+      try {
+        const urls: string[] = []
+        for (const f of Array.from(files)) {
+          const up = await uploadFile(f)
+          urls.push(up.url)
+        }
+        if (selection.field === 'gallery') setDraft(JSON.stringify(urls))
+        else setDraft(urls[0] || '')
+        pushToast({ tone: 'neutral', message: '图片已上传，点「保存并刷新 H5」或按 ⌘S 生效' })
+      } catch (err) {
+        setErrorMsg(`上传失败：${err instanceof Error ? err.message : String(err)}`)
+      } finally {
+        setSaving(false)
+      }
+    },
+    [selection, pushToast],
+  )
 
   const media = selection ? isMediaField(selection.field) : false
+  const dirty = selection !== null && draft !== originalValue
 
   return (
     <div className="p-1 md:p-2">
       <CmsPageHeader
-        title="可视化模拟器"
-        desc="在手机外壳里点选图片或文字，右侧直接改，保存即写入 cms.db"
+        title="可视化模拟器 · H5 预览"
+        desc="在左侧设备视口中实时运行南岭禅寺 H5；点选虚线高亮文字直接编辑，也可直接体验文章内嵌报名、候补与签到。"
+        actions={
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void navigate({ to: '/nl/signups' })}
+              className="rounded-[3px] border border-[#DCD3C1] bg-[#FBF8F1] px-3 py-1.5 text-[12.5px] text-[#3C4A41] hover:border-[#1C3A2C] hover:text-[#14201A] transition-colors whitespace-nowrap"
+            >
+              管理报名与签到
+            </button>
+            <button
+              type="button"
+              onClick={() => postToFrame({ type: 'reload' })}
+              className="rounded-[3px] border border-[#DCD3C1] bg-white px-3 py-1.5 text-[12.5px] text-[#3C4A41] hover:border-[#1C3A2C] transition-colors whitespace-nowrap"
+            >
+              刷新 H5
+            </button>
+          </div>
+        }
       />
 
-      <div className="flex items-center gap-2 mb-3 flex-wrap text-[12px]">
-        <span className="text-gray-500">设备</span>
-        {DEVICES.map((d) => (
-          <button
-            key={d.key}
-            type="button"
-            onClick={() => setDevice(d.key)}
-            className={`px-2.5 py-1 border ${
-              device === d.key ? 'border-os-text-primary bg-os-surface' : 'border-os-border'
-            }`}
-          >
-            {d.label}
-          </button>
-        ))}
-        <span className="ml-3 text-gray-500">页面</span>
-        {ROUTES.map((r) => (
-          <button
-            key={r.hash}
-            type="button"
-            onClick={() => navigateRoute(r.hash)}
-            className={`px-2.5 py-1 border ${
-              route === r.hash ? 'border-os-text-primary bg-os-surface' : 'border-os-border'
-            }`}
-          >
-            {r.label}
-          </button>
-        ))}
-        <Button size="sm" variant="ghost" onPress={() => navigateRoute('#/home')}>
-          重置
-        </Button>
-        <span className={`ml-auto ${ready ? 'text-green-700' : 'text-gray-400'}`}>
-          {ready ? '预览已连接' : '预览加载中…'}
+      {/* 顶部控制条：设备尺寸 + H5 路由 + 连接状态 */}
+      <div className="mb-4 flex flex-wrap items-center gap-3 text-[12px]">
+        <div className="flex items-center gap-1 rounded-[4px] border border-[#DCD3C1] bg-[#F1EBDD] p-1">
+          {DEVICES.map((d) => (
+            <button
+              key={d.key}
+              type="button"
+              onClick={() => setDevice(d.key)}
+              className={`inline-flex items-center gap-1.5 rounded-[3px] px-2.5 py-1 transition-colors whitespace-nowrap ${
+                device === d.key
+                  ? 'bg-[#FBF8F1] text-[#14201A] font-medium'
+                  : 'text-[#3C4A41] hover:text-[#14201A]'
+              }`}
+            >
+              <span>{d.label}</span>
+              <kbd className="font-mono text-[10px] text-[#6E7A72]">{d.shortcut}</kbd>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1 rounded-[4px] border border-[#DCD3C1] bg-[#F1EBDD] p-1 overflow-x-auto">
+          {ROUTES.map((r) => (
+            <button
+              key={r.hash}
+              type="button"
+              onClick={() => navigateRoute(r.hash)}
+              className={`rounded-[3px] px-2.5 py-1 transition-colors whitespace-nowrap ${
+                route === r.hash
+                  ? 'bg-[#FBF8F1] text-[#14201A] font-medium'
+                  : 'text-[#3C4A41] hover:text-[#14201A]'
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+
+        <span className={`ml-auto text-[12px] ${ready ? 'text-[#2F6B4F]' : 'text-[#6E7A72]'}`}>
+          {ready ? 'H5 预览已连接' : 'H5 加载中…'}
         </span>
       </div>
 
-      <div className="flex gap-4 items-start flex-wrap">
-        {/* 手机外壳 */}
+      {/* 主体：左侧 H5 设备壳 + 右侧属性检查器（空间连续） */}
+      <div className="flex gap-5 items-start flex-wrap">
         <div
-          className="relative border border-os-border bg-white overflow-hidden"
+          className="relative overflow-hidden border border-[#DCD3C1] bg-[#F7F4EF] transition-[width] duration-200"
           style={{
             width: activeDevice.width,
             height: activeDevice.height,
             maxWidth: '100%',
-            borderRadius: device === 'phone' ? 28 : 8,
-            boxShadow: '0 8px 32px rgba(0,0,0,.12)',
+            borderRadius: device === 'phone' ? 24 : 6,
+            boxShadow: '0 8px 28px rgba(20,32,26,.09)',
             flex: '0 0 auto',
           }}
         >
           {device === 'phone' && (
-            <div
-              style={{
-                position: 'absolute', top: 0, left: 0, right: 0, height: 24,
-                background: '#fff', zIndex: 40, borderBottom: '1px solid #eee',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontSize: 11, color: '#999',
-              }}
-            >
-              南岭禅寺 · 小程序预览
+            <div className="flex h-[28px] items-center justify-between border-b border-[#E4DACD] bg-[#FBF8F3] px-4 text-[11px] text-[#6E7A72]">
+              <span className="font-medium text-[#2B2320]">南岭禅寺 · H5</span>
+              <span className="font-mono text-[10.5px]">{route}</span>
             </div>
           )}
           <iframe
             ref={frameRef}
-            title="H5 小程序模拟器"
+            title="南岭禅寺 H5 可视化模拟器"
             src={iframeSrc}
             style={{
               width: '100%',
-              height: '100%',
+              height: device === 'phone' ? 'calc(100% - 28px)' : '100%',
               border: 0,
-              paddingTop: device === 'phone' ? 24 : 0,
               display: 'block',
             }}
           />
         </div>
 
-        {/* 属性面板 */}
-        <div className="flex-1 min-w-[280px] border border-os-border p-4 bg-white">
-          <div className="text-[13px] font-medium mb-3">属性面板</div>
-          {!selection && (
-            <div className="text-[12.5px] text-gray-500 leading-relaxed">
-              点左侧预览里的<span className="text-orange-600">橙色虚线框</span>元素，
-              这里会显示对应字段，改完保存即可写回数据库。
-              <div className="mt-3 text-[11.5px] text-gray-400">
-                支持：首页主视觉 / 要闻 / 殿堂 / 教观行门法脉 / 经论 / 福田，
-                以及法讯、殿堂、客堂等列表与详情页的标题、封面、简介、正文。
+        {/* 右侧属性面板 */}
+        <div className="flex-1 min-w-[300px] rounded-[4px] border border-[#DCD3C1] bg-[#FBF8F1] p-5">
+          <div className="flex items-center justify-between border-b border-[#E9E2D2] pb-3 mb-4">
+            <h2 className="font-serif text-[15px] font-semibold text-[#14201A]">属性面板</h2>
+            {selection && (
+              <span className="font-mono text-[11px] text-[#6E7A72]">
+                {selection.kind} / {selection.field}
+              </span>
+            )}
+          </div>
+
+          {!selection ? (
+            <div className="space-y-4 text-[13px] text-[#3C4A41] leading-relaxed">
+              <p>
+                左侧正在实时运行 <strong className="font-semibold text-[#14201A]">南岭禅寺 H5</strong>：
+              </p>
+              <div className="space-y-2 text-[12.5px] text-[#6E7A72]">
+                <div>1. 点击 H5 中带橙色虚线框的标题或简介，即可在此处直接改字并写回内容库。</div>
+                <div>2. 点击 H5 里的「立即报名 / 候补」或打开法讯文章详情，可直接测试文章内嵌报名与候补排队。</div>
+                <div>3. 已过「展示截止时间」的报名事项会自动从 H5 与文章中隐藏。</div>
+              </div>
+              <div className="border-t border-[#E9E2D2] pt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigateRoute('#/detail/nl_article/spring_retreat')}
+                  className="rounded-[3px] border border-[#DCD3C1] bg-white px-3 py-1.5 text-[12px] text-[#1C3A2C] hover:border-[#1C3A2C]"
+                >
+                  跳至「春季佛七」文章内嵌报名 →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateRoute('#/me')}
+                  className="rounded-[3px] border border-[#DCD3C1] bg-white px-3 py-1.5 text-[12px] text-[#3C4A41] hover:border-[#1C3A2C]"
+                >
+                  跳至「客堂自助签到」→
+                </button>
               </div>
             </div>
-          )}
-
-          {selection && (
-            <div className="space-y-3">
-              <div className="text-[11.5px] text-gray-400">
-                {selection.kind} / {selection.id} · {selection.label}
+          ) : (
+            <div className="space-y-4">
+              <div className="text-[12px] text-[#6E7A72]">
+                正在编辑：<strong className="text-[#14201A] font-medium">{selection.label || selection.field}</strong>
+                <span className="mx-1.5 text-[#DCD3C1]">·</span>
+                <span className="font-mono">{selection.id}</span>
               </div>
-              <div>
-                <div className="text-[12px] mb-1">字段：{selection.field}</div>
-                {loading && <div className="text-[12px] text-gray-500">读取中…</div>}
-                {!loading && media && (
-                  <div className="space-y-2">
-                    {draft && !selection.field.includes('video') && (
-                      <img
-                        src={draft.startsWith('/uploads/') ? draft : draft}
-                        alt="当前图片"
-                        style={{ maxWidth: '100%', maxHeight: 160, border: '1px solid #eee' }}
-                      />
-                    )}
-                    <input
-                      type="file"
-                      accept={selection.field.includes('video') ? 'video/*' : 'image/*'}
-                      multiple={selection.field === 'gallery'}
-                      onChange={(e) => void onUpload(e.target.files)}
-                      className="text-[12px]"
+
+              {loading ? (
+                <div className="space-y-2 py-2">
+                  <div className="h-4 w-32 animate-pulse rounded bg-[#EDE6D6]" />
+                  <div className="h-24 w-full animate-pulse rounded bg-[#F1EBDD]" />
+                </div>
+              ) : media ? (
+                <div className="space-y-2.5">
+                  {draft && !selection.field.includes('video') && (
+                    <img
+                      src={draft}
+                      alt="当前图片"
+                      referrerPolicy="no-referrer"
+                      className="max-h-[180px] max-w-full rounded-[3px] border border-[#E9E2D2]"
                     />
-                    <div className="text-[11px] text-gray-400">
-                      上传走后台 /api/upload，写入前需点保存
-                    </div>
+                  )}
+                  <input
+                    type="file"
+                    accept={selection.field.includes('video') ? 'video/*' : 'image/*'}
+                    multiple={selection.field === 'gallery'}
+                    onChange={(e) => void onUpload(e.target.files)}
+                    className="text-[12px]"
+                  />
+                  <div className="text-[11.5px] text-[#6E7A72]">
+                    上传走后台 /api/upload，点击保存后写入内容库并刷新 H5
                   </div>
-                )}
-                {!loading && !media && (
+                </div>
+              ) : (
+                <div>
+                  <label htmlFor="sim-field-input" className="sr-only">
+                    编辑字段内容
+                  </label>
                   <textarea
+                    id="sim-field-input"
                     value={draft}
                     onChange={(e) => setDraft(e.target.value)}
                     rows={selection.field === 'content' ? 10 : 4}
-                    className="w-full border border-os-border p-2 text-[12.5px] font-mono"
+                    className="w-full rounded-[3px] border border-[#DCD3C1] bg-white p-3 text-[13px] leading-relaxed focus:border-[#1C3A2C] focus:outline-none"
                   />
-                )}
+                </div>
+              )}
 
-              </div>
+              {errorMsg && (
+                <div role="alert" className="rounded-[3px] border border-[#B4472F]/35 bg-[#F6E6E0] px-3 py-2 text-[12px] text-[#B4472F]">
+                  {errorMsg}
+                </div>
+              )}
 
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="primary"
-                  className="at-btn-primary"
-                  isDisabled={saving}
-                  onPress={() => void save()}
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={saving || loading || !dirty}
+                  onClick={() => void save()}
+                  className="inline-flex items-center gap-1.5 rounded-[3px] bg-[#1C3A2C] px-4 py-1.5 text-[12.5px] font-medium text-[#F7F3EA] hover:bg-[#14291F] disabled:opacity-45"
                 >
-                  {saving ? '处理中…' : '保存并刷新预览'}
-                </Button>
-                <Button size="sm" variant="ghost" onPress={() => postToFrame({ type: 'clear' })}>
+                  <span>{saving ? '保存中…' : '保存并刷新 H5'}</span>
+                  <kbd className="font-mono text-[10px] opacity-75">⌘S</kbd>
+                </button>
+                <button
+                  type="button"
+                  onClick={clearSelection}
+                  className="rounded-[3px] border border-[#DCD3C1] bg-white px-3 py-1.5 text-[12.5px] text-[#3C4A41] hover:bg-[#F1EBDD]"
+                >
                   取消选中
-                </Button>
+                </button>
               </div>
-
-              {msg && <div className="text-[12px] text-orange-700">{msg}</div>}
             </div>
           )}
         </div>

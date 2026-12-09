@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
 import { TabBar } from '../navigation/TabBar'
+import { CommandPalette } from '../ui/CommandPalette'
+import { UndoToastHost } from '../ui/UndoToastHost'
 import { useTabOpener } from '../../hooks/useTabOpener'
 import { useConfigStore } from '../../store/config'
 import { flattenNavLeaves } from '../../config/nav'
@@ -80,6 +82,7 @@ export function MainLayout() {
 
   const [collapsed, setCollapsed] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
+  const [paletteOpen, setPaletteOpen] = useState(false)
 
   useTabOpener()
 
@@ -88,6 +91,18 @@ export function MainLayout() {
     checkMobile()
     window.addEventListener('resize', checkMobile)
     return () => window.removeEventListener('resize', checkMobile)
+  }, [])
+
+  // 全局键盘指令面板快捷键：⌘K / Ctrl+K
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setPaletteOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
   // 进入移动端时自动收起抽屉（仅在切换到移动端时触发，避免打开抽屉后被立刻关掉）
@@ -141,7 +156,10 @@ export function MainLayout() {
       ) : null}
 
       <div className="flex flex-col flex-1 overflow-hidden min-w-0">
-        <Header onToggleSidebar={() => setCollapsed(!collapsed)} />
+        <Header
+          onToggleSidebar={() => setCollapsed(!collapsed)}
+          onOpenCommandPalette={() => setPaletteOpen(true)}
+        />
         {isHorizontal && <HorizontalMenuBar />}
         {/* 视觉改版（2026-11-06）：单标签页的「首页 ×」栏只占高度、不提供价值，
             这里不再渲染；config.tabbarEnabled 保留以兼容设置面板。 */}
@@ -156,6 +174,9 @@ export function MainLayout() {
         </main>
       </div>
       </div>
+
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <UndoToastHost />
     </div>
   )
 }

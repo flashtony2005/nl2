@@ -20,9 +20,10 @@ export default defineConfig({
     },
   },
   server: {
-    // 5188 已改由 Rust cms-server 直接伺服 web/dist（同一进程双 listener）。
-    // 这里换到 5199，避免手动 `npm run dev` 抢占 5188 造成误判。
+    // 5188 已改由后端直接伺服，这里兼容中间件模式与独立运行
     port: 5199,
+    allowedHosts: true,
+    hmr: process.env.DISABLE_HMR === 'true' ? false : undefined,
     proxy: {
       '/api': {
         target: 'http://127.0.0.1:8088',
