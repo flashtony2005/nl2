@@ -13,6 +13,7 @@ pub mod admin;
 pub mod compile;
 pub mod dict;
 pub mod home_layout;
+pub mod merit;
 pub mod pipeline;
 pub mod registry;
 pub mod render;
@@ -372,6 +373,14 @@ pub fn router(db: CmsDb) -> Router {
         .route(
             "/signups/{id}/embed-article",
             post(signups::admin_embed_article),
+        )
+        // 弘法利生 / 点灯祈福管理端：静态段前缀必须排在 /{kind} 之前。
+        .route("/merit/projects", get(merit::admin_projects))
+        .route("/merit/projects/{code}", put(merit::admin_update_project))
+        .route("/merit/orders", get(merit::admin_orders))
+        .route(
+            "/merit/orders/{order_no}/refund",
+            post(merit::admin_refund_order),
         )
         .route("/{kind}", get(list))
         .route(

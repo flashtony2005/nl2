@@ -63,6 +63,13 @@ export const PRODUCT_NAV: NavNode[] = [
     desc: '法会、共修与各类事务报名、候补、核销与文章内嵌',
   },
   {
+    key: 'merit',
+    label: '弘法利生',
+    path: '/nl/merit',
+    icon: 'star',
+    desc: '点灯祈福、功德定价、台账与室内平板扫码引导',
+  },
+  {
     key: 'pipeline',
     label: '发布流水线',
     path: '/nl/pipeline',

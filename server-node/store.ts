@@ -14,6 +14,7 @@ import {
   buildInitialSchemaVersions,
 } from './seed.ts'
 import { createInitialSignupState, type SignupState } from './signups.ts'
+import { createInitialMeritState, type MeritState } from './merit.ts'
 import type {
   ApiKeyRecord,
   ArticleRecord,
@@ -58,6 +59,7 @@ export interface MemoryStore {
   siteTemplate: SiteTemplateConfig
   uploads: Map<string, UploadedBinary>
   signups: SignupState
+  merit: MeritState
 }
 
 export function createStore(): MemoryStore {
@@ -77,6 +79,7 @@ export function createStore(): MemoryStore {
     siteTemplate: structuredClone(SEED_SITE_TEMPLATE),
     uploads: new Map(),
     signups: createInitialSignupState(),
+    merit: createInitialMeritState(),
   }
 }
 

@@ -261,6 +261,12 @@ function SimulatorPage() {
         desc="在左侧设备视口中实时运行南岭禅寺 H5；点选虚线高亮文字直接编辑，也可直接体验文章内嵌报名、候补与签到。"
         actions={
           <div className="flex items-center gap-2">
+            <a
+              href="/merit/"
+              className="rounded-[3px] border border-[#C99B62] bg-[#FAF1E2] px-3 py-1.5 text-[12.5px] font-medium text-[#9C1228] hover:border-[#9C1228] transition-colors whitespace-nowrap"
+            >
+              打开「弘法利生 / 点灯祈福」→
+            </a>
             <button
               type="button"
               onClick={() => void navigate({ to: '/nl/signups' })}

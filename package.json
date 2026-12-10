@@ -8,10 +8,12 @@
     "build": "npm --prefix admin run build",
     "start": "node server.ts",
     "lint": "npm --prefix admin run lint",
-    "postinstall": "npm --prefix admin install --legacy-peer-deps"
+    "postinstall": "if command -v bun >/dev/null 2>&1; then bun install --cwd admin; else npm --prefix admin install --legacy-peer-deps; fi"
   },
   "dependencies": {
+    "@types/qrcode": "^1.5.6",
     "express": "^5.1.0",
+    "qrcode": "^1.5.4",
     "tsx": "^4.19.4"
   },
   "devDependencies": {

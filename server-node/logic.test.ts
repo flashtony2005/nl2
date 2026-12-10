@@ -10,6 +10,16 @@ import {
   patchArticleItem,
   upsertArticle,
 } from './store.ts'
+import {
+  applyMeritNotify,
+  calcMeritAmountFen,
+  createInitialMeritState,
+  createMeritOrder,
+  encryptNotifyResource,
+  formatYuanFromFen,
+  maskPhone,
+  refundMeritOrder,
+} from './merit.ts'
 
 test('auth token signs, verifies, and rejects tampered or expired tokens', () => {
   const token = signToken({ sub: 'u_owner', username: 'owner', role: 'owner' }, 3600, 'test-secret')
@@ -194,4 +204,97 @@ test('displayUntil hides expired activities from public & embedded articles whil
   const adminEmbedded = findEmbeddedActivitiesForArticle(state, fakeArticle, Date.now(), true)
   assert.ok(adminEmbedded.some((a) => a.id === 'act_expired_laba'))
 })
+
+test('merit server-side pricing computes exact integer fen and rejects invalid counts or out-of-range amounts', () => {
+  const state = createInitialMeritState()
+  const lamp7 = calcMeritAmountFen(state.projects, {
+    projectCode: 'diandeng',
+    optionCode: 'day',
+    count: 7,
+  })
+  assert.equal(lamp7.ok, true)
+  if (lamp7.ok) {
+    assert.equal(lamp7.amountFen, 21000)
+    assert.equal(formatYuanFromFen(lamp7.amountFen), '210')
+  }
+
+  // Zero / fractional days rejected
+  assert.equal(
+    calcMeritAmountFen(state.projects, { projectCode: 'diandeng', optionCode: 'day', count: 0 }).ok,
+    false,
+  )
+  assert.equal(
+    calcMeritAmountFen(state.projects, { projectCode: 'diandeng', optionCode: 'day', count: 1.5 }).ok,
+    false,
+  )
+
+  // Custom amount below minimum rejected
+  assert.equal(
+    calcMeritAmountFen(state.projects, { projectCode: 'gongdexiang', optionCode: 'custom', customAmountFen: 50 }).ok,
+    false,
+  )
+})
+
+test('merit AES-256-GCM notify verifies amount, rejects tampering, enforces idempotency, and supports refund', () => {
+  const state = createInitialMeritState()
+  const created = createMeritOrder(state, {
+    projectCode: 'diandeng',
+    optionCode: 'day',
+    count: 3,
+    donorName: '测试善信',
+    wish: '阖家安康',
+    phone: '13807349988',
+    source: 'kiosk',
+  })
+  assert.equal(created.ok, true)
+  if (!created.ok) return
+  assert.equal(created.order.amountFen, 9000)
+  assert.equal(created.order.status, 'NOTPAY')
+  assert.equal(maskPhone(created.order.phone), '138****9988')
+
+  // Forged amount mismatch must be rejected
+  const badAmountRes = encryptNotifyResource({
+    out_trade_no: created.order.outTradeNo,
+    transaction_id: 'TX_BAD',
+    trade_state: 'SUCCESS',
+    amount: { total: 100, currency: 'CNY' },
+  })
+  assert.equal(applyMeritNotify(state, badAmountRes).ok, false)
+  assert.equal(created.order.status, 'NOTPAY')
+
+  // Tampered ciphertext must be rejected
+  const validRes = encryptNotifyResource({
+    out_trade_no: created.order.outTradeNo,
+    transaction_id: 'TX_OK_001',
+    trade_state: 'SUCCESS',
+    pay_channel: 'mobile_scan',
+    amount: { total: 9000, currency: 'CNY' },
+  })
+  const tampered = { ...validRes, ciphertext: `${validRes.ciphertext.slice(0, -4)}AAAA` }
+  assert.equal(applyMeritNotify(state, tampered).ok, false)
+
+  // Valid encrypted notify succeeds
+  const firstApply = applyMeritNotify(state, validRes)
+  assert.equal(firstApply.ok, true)
+  if (firstApply.ok) {
+    assert.equal(firstApply.idempotent, false)
+    assert.equal(firstApply.order.status, 'PAID')
+  }
+
+  // Duplicate callback is idempotent
+  const secondApply = applyMeritNotify(state, validRes)
+  assert.equal(secondApply.ok, true)
+  if (secondApply.ok) {
+    assert.equal(secondApply.idempotent, true)
+  }
+
+  // Refund transitions PAID -> REFUND
+  const ref = refundMeritOrder(state, created.order.outTradeNo, '测试退款')
+  assert.equal(ref.ok, true)
+  if (ref.ok) {
+    assert.equal(ref.order.status, 'REFUND')
+    assert.ok(ref.order.refundNo.startsWith('RF'))
+  }
+})
+
 

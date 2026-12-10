@@ -1,4 +1,5 @@
 import crypto from 'node:crypto'
+import QRCode from 'qrcode'
 import { Router, type NextFunction, type Request, type Response } from 'express'
 import { permissionsForRole, signToken, verifyToken } from './auth.ts'
 import { API_KEY_CATALOG, UI_COMPONENTS } from './seed.ts'
@@ -29,6 +30,16 @@ import {
   type RegistrationStatus,
   type SignupActivity,
 } from './signups.ts'
+import {
+  applyMeritNotify,
+  computeMeritSummary,
+  createMeritOrder,
+  encryptNotifyResource,
+  formatYuanFromFen,
+  refundMeritOrder,
+  toPublicMeritOrder,
+  type MeritPayMode,
+} from './merit.ts'
 import type { CategoryRecord, SchemaVersionRecord, UserRecord } from './types.ts'
 
 interface AuthedRequest extends Request {
@@ -1022,6 +1033,267 @@ export function createApiRouter(store: MemoryStore): Router {
       article.updatedAt = new Date().toISOString()
     }
     return ok(res, { activity: decorateActivity(act), articleId: article._articleId, token })
+  })
+
+  // ── 弘法利生 / 点灯祈福 (Public + Tablet Kiosk + Admin) ──────────────────
+  const resolveOrigin = (req: Request) => {
+    const envBase = (process.env.PUBLIC_BASE_URL || '').trim().replace(/\/+$/, '')
+    if (envBase) return envBase
+    const proto = String(req.header('x-forwarded-proto') || req.protocol || 'http').split(',')[0].trim()
+    const host = String(req.header('x-forwarded-host') || req.get('host') || 'localhost:3000').split(',')[0].trim()
+    return `${proto}://${host}`
+  }
+
+  router.get('/api/public/merit/config', (_req, res) => {
+    const projects = store.merit.projects
+      .filter((p) => p.enabled)
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+    const recentPaid = store.merit.orders
+      .filter((o) => o.status === 'PAID')
+      .slice(0, 12)
+      .map(toPublicMeritOrder)
+    return ok(res, {
+      settings: store.merit.settings,
+      projects,
+      recentPaid,
+      summary: computeMeritSummary(store.merit),
+    })
+  })
+
+  router.post('/api/public/merit/orders', (req, res) => {
+    const b = req.body ?? {}
+    const result = createMeritOrder(store.merit, {
+      projectCode: String(b.projectCode ?? ''),
+      optionCode: typeof b.optionCode === 'string' ? b.optionCode : undefined,
+      count: b.count !== undefined ? Number(b.count) : undefined,
+      customAmountFen: b.customAmountFen !== undefined ? Number(b.customAmountFen) : undefined,
+      donorName: typeof b.donorName === 'string' ? b.donorName : '',
+      wish: typeof b.wish === 'string' ? b.wish : '',
+      phone: typeof b.phone === 'string' ? b.phone : '',
+      anonymous: b.anonymous === true,
+      source: b.source === 'kiosk' || b.source === 'h5' ? b.source : 'online_test',
+    })
+    if (!result.ok) return fail(res, 400, result.error)
+    const payPath = `/merit/pay/${encodeURIComponent(result.order.outTradeNo)}`
+    const payUrl = `${resolveOrigin(req)}${payPath}`
+    return ok(
+      res,
+      {
+        order: toPublicMeritOrder(result.order),
+        payPath,
+        payUrl,
+        qrSvgUrl: `/api/public/merit/orders/${encodeURIComponent(result.order.outTradeNo)}/qr.svg`,
+        mode: store.merit.settings.mode,
+      },
+      201,
+    )
+  })
+
+  router.get('/api/public/merit/orders/:orderNo', (req, res) => {
+    const order = store.merit.orders.find((o) => o.outTradeNo === req.params.orderNo)
+    if (!order) return fail(res, 404, '未找到对应功德订单')
+    return ok(res, {
+      order: toPublicMeritOrder(order),
+      mode: store.merit.settings.mode,
+      templeName: store.merit.settings.templeName,
+      tipsWhenSucc: store.merit.settings.tipsWhenSucc,
+    })
+  })
+
+  router.get('/api/public/merit/orders/:orderNo/qr.svg', async (req, res) => {
+    const order = store.merit.orders.find((o) => o.outTradeNo === req.params.orderNo)
+    if (!order) return res.status(404).send('Order not found')
+    const payUrl = `${resolveOrigin(req)}/merit/pay/${encodeURIComponent(order.outTradeNo)}`
+    try {
+      const svg = await QRCode.toString(payUrl, {
+        type: 'svg',
+        width: 240,
+        margin: 1,
+        color: { dark: '#3D1518', light: '#FFFDF8' },
+      })
+      res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8')
+      res.setHeader('Cache-Control', 'no-store')
+      return res.send(svg)
+    } catch {
+      return res.status(500).send('QR render failed')
+    }
+  })
+
+  // Real AES-256-GCM payment callback endpoint (matches WeChat Pay v3 notify contract)
+  router.post('/api/public/merit/notify', (req, res) => {
+    const resource = req.body?.resource
+    if (!resource || typeof resource !== 'object') {
+      return res.status(400).json({ code: 'FAIL', message: '缺少加密 resource 字段' })
+    }
+    const result = applyMeritNotify(store.merit, resource)
+    if (!result.ok) {
+      return res.status(400).json({ code: 'FAIL', message: result.error })
+    }
+    return res.status(200).json({
+      code: 'SUCCESS',
+      message: '成功',
+      outTradeNo: result.order.outTradeNo,
+      idempotent: result.idempotent,
+    })
+  })
+
+  // Online test-mode payment trigger: encrypts a real AES-256-GCM notify resource and runs applyMeritNotify
+  router.post('/api/public/merit/orders/:orderNo/test-pay', (req, res) => {
+    if (store.merit.settings.mode !== 'test') {
+      return fail(res, 403, '当前非线上测试模式，请使用正式支付通道完成支付')
+    }
+    const order = store.merit.orders.find((o) => o.outTradeNo === req.params.orderNo)
+    if (!order) return fail(res, 404, '未找到对应功德订单')
+    const channel =
+      req.body?.channel === 'icbc_test'
+        ? 'icbc_test'
+        : req.body?.channel === 'mobile_scan'
+          ? 'mobile_scan'
+          : 'wechat_test'
+    const resource = encryptNotifyResource({
+      out_trade_no: order.outTradeNo,
+      transaction_id: `420000${Date.now()}${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
+      trade_state: 'SUCCESS',
+      pay_channel: channel,
+      amount: { total: order.amountFen, currency: 'CNY' },
+      success_time: new Date().toISOString(),
+    })
+    const applied = applyMeritNotify(store.merit, resource)
+    if (!applied.ok) return fail(res, 400, applied.error)
+    return ok(res, {
+      order: toPublicMeritOrder(applied.order),
+      idempotent: applied.idempotent,
+      verifiedWith: 'AEAD_AES_256_GCM',
+    })
+  })
+
+  // Admin endpoints (authenticated)
+  router.get('/zb/api/v2/merit/overview', requireAuth, (_req, res) => {
+    return ok(res, {
+      settings: store.merit.settings,
+      summary: computeMeritSummary(store.merit),
+      projects: store.merit.projects.slice().sort((a, b) => a.sortOrder - b.sortOrder),
+    })
+  })
+
+  router.get('/zb/api/v2/merit/projects', requireAuth, (_req, res) => {
+    return ok(
+      res,
+      store.merit.projects.slice().sort((a, b) => a.sortOrder - b.sortOrder),
+    )
+  })
+
+  router.put('/zb/api/v2/merit/projects/:code', requireAuth, (req, res) => {
+    const proj = store.merit.projects.find((p) => p.code === req.params.code)
+    if (!proj) return fail(res, 404, '功德项目不存在')
+    const b = req.body ?? {}
+    if (typeof b.title === 'string' && b.title.trim()) proj.title = b.title.trim().slice(0, 20)
+    if (typeof b.subtitle === 'string') proj.subtitle = b.subtitle.trim().slice(0, 40)
+    if (typeof b.description === 'string') proj.description = b.description.trim().slice(0, 400)
+    if (typeof b.enabled === 'boolean') proj.enabled = b.enabled
+    if (typeof b.sortOrder === 'number' && Number.isFinite(b.sortOrder)) proj.sortOrder = Math.round(b.sortOrder)
+    if (Array.isArray(b.options) && b.options.length > 0) {
+      proj.options = b.options.map((opt: Record<string, unknown>, idx: number) => ({
+        code: String(opt.code || `opt_${idx + 1}`).slice(0, 32),
+        label: String(opt.label || '供养档位').slice(0, 40),
+        pricingKind:
+          opt.pricingKind === 'cyclical_amount' ||
+          opt.pricingKind === 'number_amount' ||
+          opt.pricingKind === 'fixed_amount' ||
+          opt.pricingKind === 'custom_amount'
+            ? opt.pricingKind
+            : 'fixed_amount',
+        unitPriceFen: Math.max(0, Math.round(Number(opt.unitPriceFen) || 0)),
+        unitLabel: String(opt.unitLabel || '份').slice(0, 8),
+        presets: Array.isArray(opt.presets) ? opt.presets.map((n) => Math.max(1, Math.round(Number(n) || 1))) : undefined,
+        amountPresetsFen: Array.isArray(opt.amountPresetsFen)
+          ? opt.amountPresetsFen.map((n) => Math.max(100, Math.round(Number(n) || 100)))
+          : undefined,
+        minCount: opt.minCount !== undefined ? Math.max(1, Math.round(Number(opt.minCount) || 1)) : undefined,
+        maxCount: opt.maxCount !== undefined ? Math.max(1, Math.round(Number(opt.maxCount) || 365)) : undefined,
+      }))
+    }
+    proj.updatedAt = new Date().toISOString()
+    return ok(res, proj)
+  })
+
+  router.get('/zb/api/v2/merit/settings', requireAuth, (_req, res) => {
+    return ok(res, store.merit.settings)
+  })
+
+  router.put('/zb/api/v2/merit/settings', requireAuth, (req, res) => {
+    const b = req.body ?? {}
+    if (typeof b.templeName === 'string' && b.templeName.trim()) {
+      store.merit.settings.templeName = b.templeName.trim().slice(0, 32)
+    }
+    if (b.mode === 'test' || b.mode === 'wechat_jsapi' || b.mode === 'icbc_ecsp') {
+      store.merit.settings.mode = b.mode as MeritPayMode
+    }
+    if (typeof b.kioskIdleSeconds === 'number' && Number.isFinite(b.kioskIdleSeconds)) {
+      store.merit.settings.kioskIdleSeconds = Math.min(600, Math.max(20, Math.round(b.kioskIdleSeconds)))
+    }
+    if (typeof b.kioskAutoResetAfterPaidSeconds === 'number' && Number.isFinite(b.kioskAutoResetAfterPaidSeconds)) {
+      store.merit.settings.kioskAutoResetAfterPaidSeconds = Math.min(
+        180,
+        Math.max(5, Math.round(b.kioskAutoResetAfterPaidSeconds)),
+      )
+    }
+    if (typeof b.notice === 'string') store.merit.settings.notice = b.notice.trim().slice(0, 300)
+    if (typeof b.tipsWhenSucc === 'string') store.merit.settings.tipsWhenSucc = b.tipsWhenSucc.trim().slice(0, 200)
+    store.merit.settings.updatedAt = new Date().toISOString()
+    return ok(res, store.merit.settings)
+  })
+
+  router.get('/zb/api/v2/merit/orders', requireAuth, (req, res) => {
+    const status = typeof req.query.status === 'string' ? req.query.status.trim() : ''
+    const projectCode = typeof req.query.projectCode === 'string' ? req.query.projectCode.trim() : ''
+    const kw = typeof req.query.kw === 'string' ? req.query.kw.trim().toLowerCase() : ''
+
+    let list = store.merit.orders.slice()
+    if (status && status !== 'ALL') {
+      list = list.filter((o) => o.status === status)
+    }
+    if (projectCode && projectCode !== 'ALL') {
+      list = list.filter((o) => o.projectCode === projectCode)
+    }
+    if (kw) {
+      list = list.filter(
+        (o) =>
+          o.outTradeNo.toLowerCase().includes(kw) ||
+          o.donorName.toLowerCase().includes(kw) ||
+          o.wish.toLowerCase().includes(kw) ||
+          o.phone.includes(kw) ||
+          o.projectTitle.toLowerCase().includes(kw),
+      )
+    }
+    const items = list.map((o) => ({
+      ...o,
+      amountYuan: formatYuanFromFen(o.amountFen),
+    }))
+    return ok(res, { items, summary: computeMeritSummary(store.merit) })
+  })
+
+  router.post('/zb/api/v2/merit/orders/:orderNo/confirm-paid', requireAuth, (req, res) => {
+    const order = store.merit.orders.find((o) => o.outTradeNo === req.params.orderNo)
+    if (!order) return fail(res, 404, '功德订单不存在')
+    const resource = encryptNotifyResource({
+      out_trade_no: order.outTradeNo,
+      transaction_id: `ADMIN${Date.now()}${crypto.randomBytes(2).toString('hex').toUpperCase()}`,
+      trade_state: 'SUCCESS',
+      pay_channel: 'admin_verify',
+      amount: { total: order.amountFen, currency: 'CNY' },
+      success_time: new Date().toISOString(),
+    })
+    const applied = applyMeritNotify(store.merit, resource)
+    if (!applied.ok) return fail(res, 400, applied.error)
+    return ok(res, { ...applied.order, amountYuan: formatYuanFromFen(applied.order.amountFen) })
+  })
+
+  router.post('/zb/api/v2/merit/orders/:orderNo/refund', requireAuth, (req, res) => {
+    const reason = typeof req.body?.reason === 'string' ? req.body.reason : '客堂核实退款'
+    const result = refundMeritOrder(store.merit, String(req.params.orderNo), reason)
+    if (!result.ok) return fail(res, 400, result.error)
+    return ok(res, { ...result.order, amountYuan: formatYuanFromFen(result.order.amountFen) })
   })
 
   // Generic domain content CRUD (must be registered AFTER static /zb/api/v2/* routes)

@@ -225,6 +225,17 @@ pub fn build_router(st: AppState) -> Router {
             "/api/public/articles/{kind}/{id}/signups",
             get(nl::signups::public_article_signups),
         )
+        // ── 弘法利生 / 点灯祈福公开接口（H5 + 室内平板扫码）──
+        .route("/api/public/merit/config", get(nl::merit::public_config))
+        .route("/api/public/merit/orders", post(nl::merit::public_create_order))
+        .route(
+            "/api/public/merit/orders/{order_no}",
+            get(nl::merit::public_get_order),
+        )
+        .route(
+            "/api/public/merit/orders/{order_no}/test-pay",
+            post(nl::merit::public_test_pay),
+        )
         // ── 通用资源网关（白名单表：articles / media_items / category / article_category）──
         .route("/api/{table}", get(resources::list).post(resources::create))
         .route(

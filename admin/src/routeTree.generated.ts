@@ -19,6 +19,7 @@ import { Route as NlCategoriesRouteImport } from './routes/nl/categories'
 import { Route as NlContentRouteImport } from './routes/nl/content'
 import { Route as NlDictRouteImport } from './routes/nl/dict'
 import { Route as NlFieldsRouteImport } from './routes/nl/fields'
+import { Route as NlMeritRouteImport } from './routes/nl/merit'
 import { Route as NlOverviewRouteImport } from './routes/nl/overview'
 import { Route as NlPipelineRouteImport } from './routes/nl/pipeline'
 import { Route as NlSchemasRouteImport } from './routes/nl/schemas'
@@ -78,6 +79,11 @@ const NlFieldsRoute = NlFieldsRouteImport.update({
   path: '/nl/fields',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NlMeritRoute = NlMeritRouteImport.update({
+  id: '/nl/merit',
+  path: '/nl/merit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const NlOverviewRoute = NlOverviewRouteImport.update({
   id: '/nl/overview',
   path: '/nl/overview',
@@ -130,6 +136,7 @@ export interface FileRoutesByFullPath {
   '/nl/content': typeof NlContentRoute
   '/nl/dict': typeof NlDictRoute
   '/nl/fields': typeof NlFieldsRoute
+  '/nl/merit': typeof NlMeritRoute
   '/nl/overview': typeof NlOverviewRoute
   '/nl/pipeline': typeof NlPipelineRoute
   '/nl/schemas': typeof NlSchemasRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/nl/content': typeof NlContentRoute
   '/nl/dict': typeof NlDictRoute
   '/nl/fields': typeof NlFieldsRoute
+  '/nl/merit': typeof NlMeritRoute
   '/nl/overview': typeof NlOverviewRoute
   '/nl/pipeline': typeof NlPipelineRoute
   '/nl/schemas': typeof NlSchemasRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/nl/content': typeof NlContentRoute
   '/nl/dict': typeof NlDictRoute
   '/nl/fields': typeof NlFieldsRoute
+  '/nl/merit': typeof NlMeritRoute
   '/nl/overview': typeof NlOverviewRoute
   '/nl/pipeline': typeof NlPipelineRoute
   '/nl/schemas': typeof NlSchemasRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/nl/content'
     | '/nl/dict'
     | '/nl/fields'
+    | '/nl/merit'
     | '/nl/overview'
     | '/nl/pipeline'
     | '/nl/schemas'
@@ -213,6 +223,7 @@ export interface FileRouteTypes {
     | '/nl/content'
     | '/nl/dict'
     | '/nl/fields'
+    | '/nl/merit'
     | '/nl/overview'
     | '/nl/pipeline'
     | '/nl/schemas'
@@ -233,6 +244,7 @@ export interface FileRouteTypes {
     | '/nl/content'
     | '/nl/dict'
     | '/nl/fields'
+    | '/nl/merit'
     | '/nl/overview'
     | '/nl/pipeline'
     | '/nl/schemas'
@@ -254,6 +266,7 @@ export interface RootRouteChildren {
   NlContentRoute: typeof NlContentRoute
   NlDictRoute: typeof NlDictRoute
   NlFieldsRoute: typeof NlFieldsRoute
+  NlMeritRoute: typeof NlMeritRoute
   NlOverviewRoute: typeof NlOverviewRoute
   NlPipelineRoute: typeof NlPipelineRoute
   NlSchemasRoute: typeof NlSchemasRoute
@@ -336,6 +349,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NlFieldsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nl/merit': {
+      id: '/nl/merit'
+      path: '/nl/merit'
+      fullPath: '/nl/merit'
+      preLoaderRoute: typeof NlMeritRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/nl/overview': {
       id: '/nl/overview'
       path: '/nl/overview'
@@ -406,6 +426,7 @@ const rootRouteChildren: RootRouteChildren = {
   NlContentRoute: NlContentRoute,
   NlDictRoute: NlDictRoute,
   NlFieldsRoute: NlFieldsRoute,
+  NlMeritRoute: NlMeritRoute,
   NlOverviewRoute: NlOverviewRoute,
   NlPipelineRoute: NlPipelineRoute,
   NlSchemasRoute: NlSchemasRoute,

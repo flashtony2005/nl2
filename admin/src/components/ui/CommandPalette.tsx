@@ -186,16 +186,38 @@ export function CommandPalette({ open, onClose }: CommandPaletteProps) {
     }
 
     // 4. 外部预览
-    out.push({
-      id: 'ext-h5-direct',
-      group: '前台预览',
-      label: '独立访问南岭禅寺 H5 微官网',
-      hint: '/H5/（当前窗口跳转）',
-      keywords: 'H5 微官网 前台 访客',
-      run: () => {
-        window.location.href = '/H5/'
+    out.push(
+      {
+        id: 'ext-h5-direct',
+        group: '前台预览',
+        label: '独立访问南岭禅寺 H5 微官网',
+        hint: '/H5/（首页含弘法利生与点灯祈福入口）',
+        keywords: 'H5 微官网 前台 访客 主页',
+        run: () => {
+          window.location.href = '/H5/'
+        },
       },
-    })
+      {
+        id: 'ext-merit-h5',
+        group: '前台预览',
+        label: '打开「弘法利生 / 点灯祈福」线上测试页',
+        hint: '/merit/（含 6 大功德牌匾与二维码支付测试）',
+        keywords: '弘法利生 点灯祈福 功德 支付 merit',
+        run: () => {
+          window.location.href = '/merit/'
+        },
+      },
+      {
+        id: 'ext-merit-kiosk',
+        group: '前台预览',
+        label: '打开「室内平板扫码引导」大屏模式',
+        hint: '/merit/?mode=kiosk（含空闲自动复位与动态收款码）',
+        keywords: '平板 大屏 扫码 二维码 kiosk 点灯',
+        run: () => {
+          window.location.href = '/merit/?mode=kiosk'
+        },
+      },
+    )
 
     return out
   }, [currentPath, navigate, signups])

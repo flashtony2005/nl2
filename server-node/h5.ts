@@ -72,6 +72,37 @@ export function renderH5Html(): string {
     .hero-tag { font-size: 11px; letter-spacing: 0.16em; opacity: 0.85; color: #E8C78B; }
     .hero h1 { margin: 6px 0; font-size: 21px; font-family: "Songti SC", serif; font-weight: 600; }
     .hero p { margin: 0; font-size: 12.5px; opacity: 0.88; }
+    .merit-banner {
+      background: linear-gradient(135deg, #8F0D25 0%, #B71633 65%, #9B0F28 100%);
+      border: 1.5px solid #E5C287;
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
+      color: #FDE7C2;
+      box-shadow: 0 6px 18px rgba(138, 12, 34, 0.22);
+    }
+    .merit-banner-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .merit-banner-kicker { font-size: 11px; letter-spacing: 0.14em; color: #F4CF95; }
+    .merit-banner-title { font-family: "Songti SC", serif; font-size: 18px; font-weight: 700; margin: 2px 0 3px; letter-spacing: 0.08em; }
+    .merit-banner-sub { font-size: 12px; color: rgba(253, 231, 194, 0.88); margin: 0; }
+    .merit-go-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-height: 40px; padding: 7px 14px; border-radius: 8px;
+      background: #FDE5BC; color: #8C0B23; font-size: 13px; font-weight: 700;
+      text-decoration: none; flex-shrink: 0;
+    }
+    .merit-quick-row {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid rgba(246, 216, 164, 0.28);
+    }
+    .merit-quick-link {
+      display: flex; align-items: center; justify-content: center;
+      min-height: 36px; padding: 4px 6px; border-radius: 7px;
+      background: rgba(94, 8, 24, 0.55); border: 1px solid rgba(246, 216, 164, 0.4);
+      color: #FDE7C2; font-size: 12px; font-weight: 600; text-decoration: none;
+    }
     .section-head {
       display: flex; align-items: baseline; justify-content: space-between;
       margin: 18px 2px 10px;
@@ -438,6 +469,22 @@ export function renderH5Html(): string {
           '<div class="hero-tag">耒阳 · 鹿岐峰</div>' +
           '<h1' + editAttr('nl_temple', tId, 'title', '寺院主标题') + '>' + esc(t ? t.title : '南岭禅寺山门缘起') + '</h1>' +
           '<p' + editAttr('nl_temple', tId, 'summary', '寺院简介') + '>' + esc(t ? t.summary : '教宗天台 · 行归净土，道风清净。') + '</p>' +
+        '</section>' +
+        '<section class="merit-banner" aria-label="弘法利生与点灯祈福入口">' +
+          '<div class="merit-banner-head">' +
+            '<div>' +
+              '<div class="merit-banner-kicker">在线祈福 · 室内平板扫码</div>' +
+              '<div class="merit-banner-title">弘法利生 · 点灯祈福</div>' +
+              '<p class="merit-banner-sub">燃灯供佛、建寺安僧、供斋香油与功德箱随喜</p>' +
+            '</div>' +
+            '<a class="merit-go-btn" href="/merit/">进入大厅 →</a>' +
+          '</div>' +
+          '<div class="merit-quick-row">' +
+            '<a class="merit-quick-link" href="/merit/?project=diandeng">点灯祈福</a>' +
+            '<a class="merit-quick-link" href="/merit/?project=jiansi">建寺安僧</a>' +
+            '<a class="merit-quick-link" href="/merit/?project=gongzhai">供斋香油</a>' +
+            '<a class="merit-quick-link" href="/merit/?project=gongdexiang">随喜功德</a>' +
+          '</div>' +
         '</section>' +
         '<div class="section-head">' +
           '<span class="section-title">正在进行的报名（' + state.signups.length + '）</span>' +

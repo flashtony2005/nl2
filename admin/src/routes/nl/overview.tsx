@@ -17,7 +17,75 @@ function OverviewPage() {
 
   return (
     <div className="p-1 md:p-2">
-      <CmsPageHeader title="概览" desc="内容规模与数据健康度（每次进入实时计算）" />
+      <CmsPageHeader title="概览" desc="内容规模、数据健康度与前台快捷直达" />
+
+      <div className="mb-5 grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <a
+          href="/merit/"
+          className="group flex items-center justify-between gap-3 rounded-[4px] border border-[#C99B62] bg-[#FAF1E2] px-4 py-3 text-left transition-colors hover:border-[#9C1228] hover:bg-[#FDF6EA]"
+        >
+          <div>
+            <div className="text-[11px] font-medium tracking-[0.08em] text-[#9C1228]">
+              在线祈福 · 点灯供佛
+            </div>
+            <div className="mt-0.5 font-serif text-[15px] font-semibold text-[#472A18]">
+              进入「弘法利生 / 点灯祈福」页
+            </div>
+            <div className="mt-0.5 text-[11.5px] text-[#7A5C43]">
+              线上测试算价、真实二维码与加密回调入账
+            </div>
+          </div>
+          <span className="text-[13px] font-medium text-[#9C1228] group-hover:translate-x-0.5 transition-transform">
+            前往 →
+          </span>
+        </a>
+
+        <a
+          href="/merit/?mode=kiosk"
+          className="group flex items-center justify-between gap-3 rounded-[4px] border border-[#DCD3C1] bg-[#FBF8F1] px-4 py-3 text-left transition-colors hover:border-[#1C3A2C]"
+        >
+          <div>
+            <div className="text-[11px] font-medium tracking-[0.08em] text-[#2F6B4F]">
+              室内平板模式 · 扫码引导
+            </div>
+            <div className="mt-0.5 font-serif text-[15px] font-semibold text-[#14201A]">
+              打开殿堂平板大屏页
+            </div>
+            <div className="mt-0.5 text-[11.5px] text-[#6E7A72]">
+              大触控按钮、手机扫码支付与空闲自动复位
+            </div>
+          </div>
+          <span className="text-[13px] font-medium text-[#1C3A2C] group-hover:translate-x-0.5 transition-transform">
+            打开 →
+          </span>
+        </a>
+
+        <div className="flex items-center justify-between gap-3 rounded-[4px] border border-[#DCD3C1] bg-[#FBF8F1] px-4 py-3">
+          <div>
+            <div className="text-[11px] font-medium tracking-[0.08em] text-[#6E7A72]">
+              功德台账与微官网
+            </div>
+            <div className="mt-0.5 font-serif text-[15px] font-semibold text-[#14201A]">
+              后台管理与 H5 入口
+            </div>
+            <div className="mt-1.5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => void navigate({ to: '/nl/merit' })}
+                className="rounded-[3px] bg-[#1C3A2C] px-2.5 py-1 text-[11.5px] font-medium text-[#F7F3EA] hover:bg-[#14291F]"
+              >
+                功德管理台
+              </button>
+              <a
+                href="/H5/"
+                className="rounded-[3px] border border-[#DCD3C1] bg-white px-2.5 py-1 text-[11.5px] text-[#3C4A41] hover:border-[#1C3A2C]"
+              >
+                访问 H5 主页 →
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {ov.isLoading && <div className="text-sm text-gray-500">加载中…</div>}
 
