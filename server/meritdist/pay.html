@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <title>功德收银台 · 南岭禅寺</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Serif SC", sans-serif;
+      background: #F6E6CC;
+      color: #3D2212;
+      padding: 18px 16px 40px;
+    }
+    .shell {
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .brand-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .seal {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: #A4152D; color: #FDE5BC;
+      font-family: "Songti SC", serif; font-weight: 700; font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .card {
+      background: #FFFDF8;
+      border: 2px solid #DFCCA9;
+      border-radius: 12px;
+      padding: 22px 20px;
+      box-shadow: 0 10px 26px rgba(92, 62, 24, 0.12);
+    }
+    .kicker { font-size: 12px; color: #9C1228; font-weight: 600; letter-spacing: 0.08em; }
+    .title {
+      font-family: "Songti SC", serif;
+      font-size: 22px; font-weight: 700; margin: 6px 0 14px; color: #5C3812;
+    }
+    .amount-block {
+      background: #FAF2E4; border: 1px solid #EFE0C7; border-radius: 8px;
+      padding: 14px; text-align: center; margin-bottom: 16px;
+    }
+    .amount-block .lbl { font-size: 12px; color: #7D5E3C; }
+    .amount-block .val { font-size: 34px; font-weight: 700; color: #9C1228; font-variant-numeric: tabular-nums; margin-top: 2px; }
+    .rows { display: grid; gap: 8px; font-size: 13.5px; color: #5C4938; margin-bottom: 18px; }
+    .row { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #EFE2CC; padding-bottom: 7px; }
+    .row b { color: #3D2212; font-weight: 600; text-align: right; }
+    .pay-btn {
+      width: 100%; min-height: 50px; border: none; border-radius: 10px;
+      background: #07C160; color: #fff; font-size: 16px; font-weight: 700;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .pay-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .icbc-btn {
+      width: 100%; min-height: 46px; border: 1.5px solid #B41231; border-radius: 10px;
+      background: #FFFDF8; color: #B41231; font-size: 14.5px; font-weight: 600;
+      cursor: pointer; margin-bottom: 10px;
+    }
+    .back-link {
+      display: block; text-align: center; margin-top: 12px;
+      color: #7D5324; font-size: 13px; text-decoration: none;
+    }
+    .paid-box {
+      background: #E8F5EE; border: 1px solid #A8D7BE; color: #1F5B3F;
+      border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 14px;
+    }
+    .paid-box h3 { margin: 0 0 4px; font-family: "Songti SC", serif; font-size: 19px; }
+    .note { font-size: 12px; color: #8A6D4C; line-height: 1.6; text-align: center; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="brand-bar">
+      <div class="brand">
+        <div class="seal">南</div>
+        <div>
+          <div style="font-weight:700;font-size:15px">南岭禅寺 · 功德收银台</div>
+          <div style="font-size:11.5px;color:#7A5C43">室内平板扫码支付落地页</div>
+        </div>
+      </div>
+    </div>
+    <div id="box" class="card">正在核对订单信息…</div>
+  </div>
+  <script>
+  (function () {
+    // 订单号优先从 URL 路径读取，便于页面静态化后由 Rust 网关伺服同一份 HTML；
+    // 保留渲染期注入值作为兜底（Node 服务直出与历史链接仍可用）。
+    const pathOrder = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+    const orderNo = pathOrder || "";
+    const esc = (s) => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+    async function load() {
+      const box = document.getElementById('box');
+      try {
+        const r = await fetch('/api/public/merit/orders/' + encodeURIComponent(orderNo));
+        const j = await r.json();
+        if (!j.ok) throw new Error(j.error || '订单不存在');
+        const o = j.data.order;
+        const isPaid = o.status === 'PAID';
+        const isTest = j.data.mode === 'test';
+        box.innerHTML =
+          '<div class="kicker">' + esc(j.data.templeName || '南岭禅寺') + ' · 弘法利生</div>' +
+          '<div class="title">' + esc(o.projectTitle) + '</div>' +
+          '<div class="amount-block"><div class="lbl">服务端核定功德金额</div><div class="val">¥ ' + esc(o.amountYuan) + '</div></div>' +
+          (isPaid
+            ? '<div class="paid-box"><h3>功德圆满 · 支付成功</h3><div>平板大屏已同步展示电子功德回向单</div></div>'
+            : '') +
+          '<div class="rows">' +
+            '<div class="row"><span>供养档位</span><b>' + esc(o.optionLabel) + (o.count > 1 ? ' × ' + o.count + esc(o.unitLabel) : '') + '</b></div>' +
+            '<div class="row"><span>功德芳名</span><b>' + esc(o.donorName) + '</b></div>' +
+            (o.wish ? '<div class="row"><span>祈福心愿</span><b>' + esc(o.wish) + '</b></div>' : '') +
+            '<div class="row"><span>功德单号</span><b style="font-family:monospace">' + esc(o.outTradeNo) + '</b></div>' +
+            '<div class="row"><span>当前状态</span><b>' + (isPaid ? '已入账' : o.status === 'REFUND' ? '已退款' : '待支付') + '</b></div>' +
+          '</div>' +
+          (!isPaid && isTest
+            ? '<button type="button" id="wxBtn" class="pay-btn">微信支付 ¥ ' + esc(o.amountYuan) + '（测试模式）</button>' +
+              '<button type="button" id="icbcBtn" class="icbc-btn">工行聚合码支付 ¥ ' + esc(o.amountYuan) + '（测试模式）</button>'
+            : '') +
+          '<a class="back-link" href="/merit/">返回弘法利生大厅</a>' +
+          '<div class="note">' + esc(isPaid ? (j.data.tipsWhenSucc || '') : '点击确认支付后，后端将执行 AES-256-GCM 加密回调与金额核对，并立即通知室内平板显示回向单。') + '</div>';
+
+        const trigger = async (channel) => {
+          const b1 = document.getElementById('wxBtn');
+          const b2 = document.getElementById('icbcBtn');
+          if (b1) b1.disabled = true;
+          if (b2) b2.disabled = true;
+          const resp = await fetch('/api/public/merit/orders/' + encodeURIComponent(orderNo) + '/test-pay', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ channel }),
+          });
+          const resj = await resp.json();
+          if (!resj.ok) {
+            box.insertAdjacentHTML('afterbegin', '<div style="color:#A4152D;margin-bottom:10px">' + esc(resj.error || '支付失败') + '</div>');
+          }
+          load();
+        };
+        const wxBtn = document.getElementById('wxBtn');
+        if (wxBtn) wxBtn.onclick = () => trigger('mobile_scan');
+        const icbcBtn = document.getElementById('icbcBtn');
+        if (icbcBtn) icbcBtn.onclick = () => trigger('icbc_test');
+      } catch (err) {
+        box.innerHTML = '<div style="color:#A4152D">加载订单失败：' + esc(err.message) + '</div><a class="back-link" href="/merit/">返回弘法利生大厅</a>';
+      }
+    }
+    load();
+  })();
+  </script>
+</body>
+</html>

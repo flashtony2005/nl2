@@ -236,6 +236,16 @@ pub fn build_router(st: AppState) -> Router {
             "/api/public/merit/orders/{order_no}/test-pay",
             post(nl::merit::public_test_pay),
         )
+        // ── 弘法利生 / 点灯祈福页面（纯 Rust 伺服，无独立 Node 服务）──
+        // 页面由 scripts/build-merit.ts 预渲染到 meritdist/；订单号在前端从 URL 读取，
+        // 因此 pay.html 与 index.html 各只需一份。静态段优先于 /api/{table} 通配。
+        .route("/merit", get(merit_redirect))
+        .route("/merit/", get(merit_index_page))
+        .route("/merit/pay/{order_no}", get(merit_pay_page))
+        .nest_service(
+            "/merit/assets",
+            ServeDir::new(merit_dir().join("assets")),
+        )
         // ── 通用资源网关（白名单表：articles / media_items / category / article_category）──
         .route("/api/{table}", get(resources::list).post(resources::create))
         .route(
@@ -320,6 +330,49 @@ fn web_dir() -> std::path::PathBuf {
     std::env::var("WEB_DIR")
         .map(std::path::PathBuf::from)
         .unwrap_or_else(|_| std::path::PathBuf::from("./webdist"))
+}
+
+/// 弘法利生 / 点灯祈福静态页面目录（与官网 WEB_DIR、H5 H5_DIR 三者相互独立）。
+/// 页面由 `scripts/build-merit.ts` 预渲染，Rust 直接伺服；订单号在前端从 URL 读取，
+/// 故同一份 pay.html 可服务所有 `/merit/pay/{order_no}`。
+/// 环境变量 `MERIT_DIR` 优先；缺省 `./meritdist`（相对 cwd=server/）。
+fn merit_dir() -> std::path::PathBuf {
+    std::env::var("MERIT_DIR")
+        .map(std::path::PathBuf::from)
+        .unwrap_or_else(|_| std::path::PathBuf::from("./meritdist"))
+}
+
+/// `/merit` → `/merit/` 重定向（与 Node server.ts 行为一致）。
+async fn merit_redirect() -> Response {
+    (
+        StatusCode::TEMPORARY_REDIRECT,
+        [(header::LOCATION, "/merit/")],
+    )
+        .into_response()
+}
+
+/// 功德大厅首页：预渲染静态 index.html。
+async fn merit_index_page() -> Response {
+    match tokio::fs::read(merit_dir().join("index.html")).await {
+        Ok(bytes) => (
+            [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
+            bytes,
+        )
+            .into_response(),
+        Err(_) => StatusCode::NOT_FOUND.into_response(),
+    }
+}
+
+/// 扫码收银台：所有订单共用一份静态 pay.html，订单号由前端从 URL 读取。
+async fn merit_pay_page() -> Response {
+    match tokio::fs::read(merit_dir().join("pay.html")).await {
+        Ok(bytes) => (
+            [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
+            bytes,
+        )
+            .into_response(),
+        Err(_) => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 /// 旧模板站静态目录（R0 退役的历史站）：`templates/web/` 含 index.html、

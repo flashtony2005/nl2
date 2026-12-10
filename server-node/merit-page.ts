@@ -1478,7 +1478,10 @@ export function renderMeritMobilePayHtml(orderNo: string): string {
   </div>
   <script>
   (function () {
-    const orderNo = ${JSON.stringify(safeOrderNo)};
+    // 订单号优先从 URL 路径读取，便于页面静态化后由 Rust 网关伺服同一份 HTML；
+    // 保留渲染期注入值作为兜底（Node 服务直出与历史链接仍可用）。
+    const pathOrder = decodeURIComponent(location.pathname.split('/').filter(Boolean).pop() || '');
+    const orderNo = pathOrder || ${JSON.stringify(safeOrderNo)};
     const esc = (s) => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 
     async function load() {

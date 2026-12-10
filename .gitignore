@@ -5,7 +5,8 @@ node_modules/
 # ===== build artifacts =====
 dist/
 # 注意：server/webdist 与 server/h5dist 是官网/H5 的唯一源码（无构建脚本可重建），
-# 不是编译产物，必须纳入版本控制，故不再忽略。
+# server/meritdist 是功德大厅的预渲染页面（由 scripts/build-merit.ts 生成，随 Rust 一起交付），
+# 三者都不是可丢弃的编译产物，必须纳入版本控制，故不再忽略。
 target/
 tgt_build4/
 .shots/

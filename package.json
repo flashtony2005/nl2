@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
+    "build:merit": "tsx scripts/build-merit.ts",
     "build": "npm --prefix admin run build",
     "start": "node server.ts",
     "lint": "npm --prefix admin run lint",
